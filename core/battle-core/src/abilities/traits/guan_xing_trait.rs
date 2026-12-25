@@ -42,6 +42,6 @@ impl Trait for GuanXingTrait {
             return 0.0;
         }
 
-        stacks as f64 * Self::POWER_BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::GuanXingTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK)
     }
 }

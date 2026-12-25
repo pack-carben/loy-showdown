@@ -150,14 +150,14 @@ impl BattleSkillSpec {
         Self {
             id,
             name: "愿力冲击".to_string(),
-            power: 80,
+            power: damage_core::balance::Integer::WishPower.get(80),
             r#type: element.to_string(),
             category: if attack >= magic_attack {
                 "physical".to_string()
             } else {
                 "magical".to_string()
             },
-            energy_cost: 2,
+            energy_cost: damage_core::balance::Integer::WishCost.get(2),
             counter_type: "counterStatus".to_string(),
             ..Default::default()
         }

@@ -40,6 +40,6 @@ impl Trait for DongTuTrait {
             return 0.0;
         }
 
-        ice_skill_count as f64 * Self::POWER_BONUS_PER_ICE_SKILL
+        ice_skill_count as f64 * damage_core::balance::Ratio::DongTuTraitPowerBonusPerIceSkill.get(Self::POWER_BONUS_PER_ICE_SKILL)
     }
 }

@@ -350,7 +350,7 @@ impl BattleEngine {
         };
         // 本系加成：技能属性 ∈ 攻击者属性 → 1.25（洛克王国规则）
         let same_type = if attacker.spec.types.iter().any(|t| t == &skill.r#type) {
-            1.25
+            damage_core::balance::Ratio::FormulaStab.get(1.25)
         } else {
             1.0
         };
@@ -485,12 +485,12 @@ impl BattleEngine {
                     .complete_faint_switch(state, side_idx, candidates[0]);
             }
         }
-        if state.turn > crate::models::match_format::RULE_MAX_TURNS {
+        if state.turn > damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(crate::models::match_format::RULE_MAX_TURNS) {
             // 达到规则回合上限（ADR-298 D1：50，全模式统一）：按生命格判定胜负。
             // 注意不是 MAX_TURNS（200 = 纯死锁兜底，正常永远晚于本分支）。
             state.add_log(format!(
                 "⚠️ 达到规则回合上限 {}，按生命格判定胜负",
-                crate::models::match_format::RULE_MAX_TURNS
+                damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(crate::models::match_format::RULE_MAX_TURNS)
             ));
             let lives0 = state.sides[0].lives;
             let lives1 = state.sides[1].lives;
@@ -1830,7 +1830,7 @@ mod tests {
             |_attack_type, _defender_types| 1.0,
         );
         // 达到规则回合上限（ADR-298 D1：50）
-        state.turn = crate::models::match_format::RULE_MAX_TURNS + 1;
+        state.turn = damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(crate::models::match_format::RULE_MAX_TURNS) + 1;
         let result = engine.execute_pre_action(&mut state);
         assert!(result);
         assert!(state.winner.is_some());

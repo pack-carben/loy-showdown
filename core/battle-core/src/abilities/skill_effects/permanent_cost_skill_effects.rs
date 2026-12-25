@@ -49,7 +49,7 @@ impl SkillEffect for ChongZhuangSkillEffect {
         own_skill: &BattleSkillSpec,
         _turn: i32,
     ) {
-        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -1);
+        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -damage_core::balance::Integer::ChongZhuangSkillEffectOnTurnEndAddSkillCostDelta1.get(1));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart
@@ -71,7 +71,7 @@ impl SkillEffect for PaoShiSkillEffect {
         own_skill: &BattleSkillSpec,
         _turn: i32,
     ) {
-        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -5);
+        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -damage_core::balance::Integer::PaoShiSkillEffectOnTurnEndAddSkillCostDelta1.get(5));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart
@@ -97,7 +97,7 @@ impl SkillEffect for YanTuBaoJiSkillEffect {
         _used_skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_skill_cost_delta(defender_idx, &own_skill.name, -1);
+        ctx.add_skill_cost_delta(defender_idx, &own_skill.name, -damage_core::balance::Integer::YanTuBaoJiSkillEffectOnAfterTakenDamageAddSkillCostDelta1.get(1));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart
@@ -124,7 +124,7 @@ impl SkillEffect for ShuiPaoSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -1);
+        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -damage_core::balance::Integer::ShuiPaoSkillEffectOnAfterSkillUsedAddSkillCostDelta1.get(1));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart
@@ -154,7 +154,7 @@ impl SkillEffect for XuNengHongJiSkillEffect {
         if used_skill.r#type != "normal" {
             return;
         }
-        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -2);
+        ctx.add_skill_cost_delta(side_idx, &own_skill.name, -damage_core::balance::Integer::XuNengHongJiSkillEffectOnAfterSkillUsedAddSkillCostDelta1.get(2));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart
@@ -180,7 +180,7 @@ impl SkillEffect for ZhongJiSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_cost_delta(side_idx, &own_skill.name, 1);
+        ctx.add_skill_cost_delta(side_idx, &own_skill.name, damage_core::balance::Integer::ZhongJiSkillEffectOnAfterSkillUsedAddSkillCostDelta1.get(1));
     }
 
     // 能耗折算由引擎中央聚合（`skill_overrides[技能名].cost_delta`，对齐 Dart

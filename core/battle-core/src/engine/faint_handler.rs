@@ -139,7 +139,7 @@ impl FaintHandler {
             // faint_accounted，后到者跳过扣减（事件/特性/换人/判负检查照常）。
             let already_accounted = state.sides[side_idx].current_pet().faint_accounted;
             if !already_accounted {
-                let actual_loss = (1 - reduction + extra_loss).clamp(0, 999);
+                let actual_loss = (damage_core::balance::Integer::FaintLifeCost.get(1) - reduction + extra_loss).clamp(0, 999);
                 state.sides[side_idx].lives -= actual_loss;
                 let s = &mut state.sides[side_idx];
                 s.pets[s.current_idx].faint_accounted = true;

@@ -24,6 +24,6 @@ impl Trait for PoKongTrait {
         if state.phase_context.current_skill_first_idx != Some(side_idx) {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::PoKongTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

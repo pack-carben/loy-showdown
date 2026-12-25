@@ -26,7 +26,7 @@ impl Trait for ZhiHuiJiaTrait {
     fn on_counter_success(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         // 应对成功时累积计数器
         let current = ctx.get_trait_buff_stacks(side_idx, Self::BUFF_KEY);
-        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpZhiHuiJiaTraitOnCounterSuccess1.get(1));
     }
 
     /// 双攻加成通道（`attack`）：每层 +30%（永久累积，换人保留）。
@@ -40,6 +40,6 @@ impl Trait for ZhiHuiJiaTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ZhiHuiJiaTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

@@ -35,7 +35,7 @@ impl Trait for MangNingTrait {
             return 0;
         };
         if pos == 3 {
-            Self::SLOT4_COST_DELTA
+            damage_core::balance::Integer::MangNingTraitSlot4CostDelta.get(Self::SLOT4_COST_DELTA)
         } else {
             0
         }

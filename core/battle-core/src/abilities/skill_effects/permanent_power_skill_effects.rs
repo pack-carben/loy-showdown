@@ -47,7 +47,7 @@ impl SkillEffect for PoJinGongJiSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 45);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::PoJinGongJiSkillEffectOnAfterSkillUsedAddSkillPowerDelta1.get(45));
     }
 }
 
@@ -73,7 +73,7 @@ impl SkillEffect for WeiXingChiHouSkillEffect {
         if result.type_modifier >= 1.0 {
             return;
         }
-        ctx.add_skill_power_delta(defender_idx, &own_skill.name, 20);
+        ctx.add_skill_power_delta(defender_idx, &own_skill.name, damage_core::balance::Integer::WeiXingChiHouSkillEffectOnAfterTakenDamageAddSkillPowerDelta1.get(20));
     }
 }
 
@@ -95,7 +95,7 @@ impl SkillEffect for NengLiangRenSkillEffect {
         _countered_side: usize,
     ) {
         // 任意应对成功都触发，无需额外条件判断
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 90);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::NengLiangRenSkillEffectOnAnyCounterSuccessAddSkillPowerDelta1.get(90));
     }
 }
 
@@ -110,7 +110,7 @@ impl SkillEffect for LuoLeiSkillEffect {
         own_skill: &BattleSkillSpec,
         _entry_turn: i32,
     ) {
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 40);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::LuoLeiSkillEffectOnInitialEntryAddSkillPowerDelta1.get(40));
     }
 }
 
@@ -130,7 +130,7 @@ impl SkillEffect for ShuiBoShuSkillEffect {
         own_skill: &BattleSkillSpec,
         _turn: i32,
     ) {
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 20);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::ShuiBoShuSkillEffectOnTurnEndAddSkillPowerDelta1.get(20));
     }
 }
 
@@ -155,7 +155,7 @@ impl SkillEffect for MianLiCangZhenSkillEffect {
         if ctx.has_used_attack_skill_this_turn(side_idx) {
             return;
         }
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 20);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::MianLiCangZhenSkillEffectOnTurnEndAddSkillPowerDelta1.get(20));
     }
 }
 
@@ -174,7 +174,7 @@ impl SkillEffect for ChiLunNiuJuSkillEffect {
         changed_skill_ids: &std::collections::HashSet<String>,
     ) {
         if changed_skill_ids.contains(&own_skill.id) {
-            ctx.add_skill_power_delta(side_idx, &own_skill.name, 15);
+            ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::ChiLunNiuJuSkillEffectOnTransmissionChangedAddSkillPowerDelta1.get(15));
         }
     }
 }

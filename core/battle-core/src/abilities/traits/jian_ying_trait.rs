@@ -54,14 +54,14 @@ impl Trait for JianYingTrait {
     ) {
         let my_side_idx = ctx.opponent_index(opponent_side_idx);
         let current = ctx.get_trait_buff_stacks(my_side_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS {
+        if current >= damage_core::balance::Integer::JianYingTraitMaxStacks.get(Self::MAX_STACKS) {
             return;
         }
-        ctx.add_trait_buff(my_side_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(my_side_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpJianYingTraitOnOpponentSwitchOut1.get(1));
         ctx.add_log(format!(
             "  [剪影] 敌方精灵离场 → 技能威力+{}（累计+{}）",
-            Self::POWER_PER_STACK,
-            (current + 1) * Self::POWER_PER_STACK
+            damage_core::balance::Integer::JianYingTraitPowerPerStack.get(Self::POWER_PER_STACK),
+            (current + damage_core::balance::Integer::PvpJianYingTraitOnOpponentSwitchOut2.get(1)) * damage_core::balance::Integer::JianYingTraitPowerPerStack.get(Self::POWER_PER_STACK)
         ));
     }
 
@@ -72,7 +72,7 @@ impl Trait for JianYingTrait {
         side_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        JianYingTrait::stacks_of(state, side_idx) * Self::POWER_PER_STACK
+        JianYingTrait::stacks_of(state, side_idx) * damage_core::balance::Integer::JianYingTraitPowerPerStack.get(Self::POWER_PER_STACK)
     }
 }
 

@@ -5,5 +5,5 @@ use crate::models::battle_state::BattleState;
 /// 应对连击翻倍 — 应对成功时连击次数翻倍。
 pub struct CounterDoubleHitCountSkillEffect;
 impl SkillEffect for CounterDoubleHitCountSkillEffect {
-    fn get_counter_success_hit_count(&self, _state: &BattleState, _attacker_idx: usize, _skill: &BattleSkillSpec, original_hit_count: i32) -> i32 { original_hit_count * 2 }
+    fn get_counter_success_hit_count(&self, _state: &BattleState, _attacker_idx: usize, _skill: &BattleSkillSpec, original_hit_count: i32) -> i32 { original_hit_count * damage_core::balance::Integer::PvpCounterDoubleHitCountSkillEffectGetCounterSuccessHitCount1.get(2) }
 }

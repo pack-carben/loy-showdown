@@ -32,8 +32,8 @@ impl Trait for ShuiYiFeiShengTrait {
     ) {
         if skill.r#type != "water" { return; }
         let current = ctx.get_trait_buff_stacks_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS { return; }
-        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY, current + 1);
+        if current >= damage_core::balance::Integer::ShuiYiFeiShengTraitMaxStacks.get(Self::MAX_STACKS) { return; }
+        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpShuiYiFeiShengTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     fn get_power_modifier(
@@ -47,7 +47,7 @@ impl Trait for ShuiYiFeiShengTrait {
         // 实际能耗 = 原始能耗 - 本特性累积减免层数（近似，引擎层还会聚合其他减免）
         let effective_cost = (skill.energy_cost - stacks).max(0);
         if effective_cost == 0 {
-            Self::ZERO_COST_POWER_BONUS
+            damage_core::balance::Ratio::ShuiYiFeiShengTraitZeroCostPowerBonus.get(Self::ZERO_COST_POWER_BONUS)
         } else {
             0.0
         }

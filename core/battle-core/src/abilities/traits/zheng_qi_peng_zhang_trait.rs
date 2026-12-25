@@ -37,9 +37,9 @@ impl Trait for ZhengQiPengZhangTrait {
 
         // my_idx 为持有此特性的场下精灵在 side.pets 中的索引
         let current = ctx.get_trait_buff_stacks_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS { return; }
+        if current >= damage_core::balance::Integer::ZhengQiPengZhangTraitMaxStacks.get(Self::MAX_STACKS) { return; }
 
-        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY, current + 1);
+        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpZhengQiPengZhangTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     fn get_fixed_power_modifier(
@@ -51,6 +51,6 @@ impl Trait for ZhengQiPengZhangTrait {
         let pet = state.sides[side_idx].current_pet();
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0);
         if stacks <= 0 { return 0; }
-        stacks * Self::POWER_PER_STACK
+        stacks * damage_core::balance::Integer::ZhengQiPengZhangTraitPowerPerStack.get(Self::POWER_PER_STACK)
     }
 }

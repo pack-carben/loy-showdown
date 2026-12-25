@@ -56,7 +56,7 @@ impl Trait for JiuWanJuTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::STACKS_KEY).copied().unwrap_or(0);
-        stacks as f64 * Self::ATTACK_BONUS_PER_TYPE
+        stacks as f64 * damage_core::balance::Ratio::JiuWanJuTraitAttackBonusPerType.get(Self::ATTACK_BONUS_PER_TYPE)
     }
 
     fn get_passive_bonus_label(

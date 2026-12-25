@@ -64,7 +64,7 @@ impl Trait for ShaTanJiePaiTrait {
             .copied()
             .unwrap_or(0);
         if pending > 0 {
-            -Self::COST_REDUCTION
+            -damage_core::balance::Integer::ShaTanJiePaiTraitCostReduction.get(Self::COST_REDUCTION)
         } else {
             0
         }

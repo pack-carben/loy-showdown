@@ -44,13 +44,13 @@ impl MarkEffectResolver {
         // 蓄势印记：攻击技能威力 +30%/层
         let charge_stacks = state.sides[side_idx].stacks_of(MarkType::Charge);
         if charge_stacks > 0 && is_attack_skill {
-            power_percent_delta += 0.3 * charge_stacks as f64;
+            power_percent_delta += damage_core::balance::Ratio::MarkCharge.get(0.3) * charge_stacks as f64;
         }
 
         // 风起印记：先手攻击时威力 +20%/层
         let wind_stacks = state.sides[side_idx].stacks_of(MarkType::Wind);
         if wind_stacks > 0 && is_first && is_attack_skill {
-            power_percent_delta += 0.2 * wind_stacks as f64;
+            power_percent_delta += damage_core::balance::Ratio::MarkWind.get(0.2) * wind_stacks as f64;
         }
 
         // 蓄电印记：攻击技能迸发威力 +10/层（仅精灵入场当回合）
@@ -62,14 +62,14 @@ impl MarkEffectResolver {
                 .get("_electricMarkEntryTurn")
                 .copied();
             if entry_turn == Some(state.turn) {
-                power_flat_delta += 10 * electric_stacks;
+                power_flat_delta += damage_core::balance::Integer::PvpMarkEffectResolverGetSkillPowerModifiers1.get(10) * electric_stacks;
             }
         }
 
         // 攻击印记：全技能威力 +10%/层
         let attack_stacks = state.sides[side_idx].stacks_of(MarkType::Attack);
         if attack_stacks > 0 {
-            power_percent_delta += 0.1 * attack_stacks as f64;
+            power_percent_delta += damage_core::balance::Ratio::PvpMarkEffectResolverGetSkillPowerModifiers2.get(0.1) * attack_stacks as f64;
         }
 
         (power_percent_delta, power_flat_delta)
@@ -94,7 +94,7 @@ impl MarkEffectResolver {
     /// 获取印记对速度的修正量（减速印记 速度-10/层）。
     pub fn get_speed_delta(state: &BattleState, side_idx: usize) -> i32 {
         let slow_stacks = state.sides[side_idx].stacks_of(MarkType::Slow);
-        -10 * slow_stacks
+        -damage_core::balance::Integer::PvpMarkEffectResolverGetSpeedDelta1.get(10) * slow_stacks
     }
 
     /// 应用龙噬印记的增益效果（3费技能后施加 4 层物攻 + 4 层魔攻增益，
@@ -104,7 +104,7 @@ impl MarkEffectResolver {
     pub fn apply_dragon_mark_buff(state: &mut BattleState, side_idx: usize) {
         use crate::models::buff::{BuffEntry, BuffKey, BuffType, BuffPolarity};
         let sprout_bonus = state.sides[side_idx].stacks_of(MarkType::Sprout);
-        let stacks_each = 4 + sprout_bonus;
+        let stacks_each = damage_core::balance::Integer::PvpMarkEffectResolverApplyDragonMarkBuff1.get(4) + sprout_bonus;
         let pet = &mut state.sides[side_idx].current_pet_mut();
         let atk_key = BuffKey::Typed {
             buff_type: BuffType::Attack,
@@ -154,10 +154,10 @@ impl MarkEffectResolver {
     pub fn apply_induction_burst_if_due(state: &mut BattleState, side_idx: usize) {
         loop {
             let stacks = state.sides[side_idx].stacks_of(MarkType::ElectricInduction);
-            if stacks < 2 || state.sides[side_idx].current_pet().fainted {
+            if stacks < damage_core::balance::Integer::StatusInductionCost.get(2) || state.sides[side_idx].current_pet().fainted {
                 break;
             }
-            state.sides[side_idx].reduce_mark(MarkType::ElectricInduction, 2);
+            state.sides[side_idx].reduce_mark(MarkType::ElectricInduction, damage_core::balance::Integer::StatusInductionCost.get(2));
             let remaining = state.sides[side_idx].stacks_of(MarkType::ElectricInduction);
             let is_electric = state.sides[side_idx]
                 .current_pet()
@@ -176,7 +176,7 @@ impl MarkEffectResolver {
                 let pet = state.sides[side_idx].current_pet();
                 (pet.spec.name.clone(), pet.max_hp)
             };
-            let damage = ((max_hp as f64) * 0.25).floor() as i32;
+            let damage = ((max_hp as f64) * damage_core::balance::Ratio::StatusInductionHp.get(0.25)).floor() as i32;
             let actual = state.sides[side_idx].current_pet_mut().take_damage(damage);
             state.add_log(format!(
                 "    [引电爆发] {name} 受到 {actual} 点电系伤害（25% maxHp={max_hp}，消耗2层引电，剩余 {remaining} 层）"
@@ -205,7 +205,7 @@ impl MarkEffectResolver {
                 let pet = state.sides[side_idx].current_pet();
                 (pet.spec.name.clone(), pet.spec.id.clone(), pet.max_hp)
             };
-            let damage = ((max_hp as f64) * 0.06 * thorn_stacks as f64).floor() as i32;
+            let damage = ((max_hp as f64) * damage_core::balance::Ratio::MarkThornHp.get(0.06) * thorn_stacks as f64).floor() as i32;
             let actual = state.sides[side_idx].current_pet_mut().take_damage(damage);
             let (hp_now, max_hp) = {
                 let pet = state.sides[side_idx].current_pet();
@@ -289,7 +289,7 @@ impl MarkEffectResolver {
             // 确定性偏洗牌：每轮从 6 种能力等级中不重复抽 5（ADR-058 禁止
             // 墙钟/线程随机；salt 混入回合号/轮次保证跨调用独立）。
             let mut order = STAGES;
-            for i in 0..5 {
+            for i in 0..damage_core::balance::Integer::MarkRandomStageCount.get(5) as usize {
                 let salt = 0xDA12_0001_u64
                     ^ ((state.turn as u64) << 16)
                     ^ ((round as u64) << 8)
@@ -298,7 +298,7 @@ impl MarkEffectResolver {
                 order.swap(i, j);
             }
             let pet = &mut state.sides[side_idx].pets[new_pet_idx];
-            for stage in order.iter().take(5) {
+            for stage in order.iter().take(damage_core::balance::Integer::MarkRandomStageCount.get(5) as usize) {
                 let key = BuffKey::Typed {
                     buff_type: *stage,
                     halved: false,
@@ -306,7 +306,7 @@ impl MarkEffectResolver {
                     from_trait: false,
                 };
                 let existing = pet.buffs.get(&key).map(|e| e.stacks).unwrap_or(0);
-                let new_stacks = existing - 1;
+                let new_stacks = existing - damage_core::balance::Integer::MarkDarkDecay.get(1);
                 if new_stacks == 0 {
                     pet.buffs.remove(&key);
                 } else {
@@ -325,7 +325,7 @@ impl MarkEffectResolver {
         let name = state.sides[side_idx].pets[new_pet_idx].spec.name.clone();
         state.add_log(format!(
             "  [暗涌印记] {name} 入场时受到 {stacks} 层暗涌印记影响，获得 {} 层随机属性减益（印记保留）",
-            stacks * 5
+            stacks * damage_core::balance::Integer::PvpMarkEffectResolverApplyDarkSurgeOnSwitchOut1.get(5)
         ));
     }
 }

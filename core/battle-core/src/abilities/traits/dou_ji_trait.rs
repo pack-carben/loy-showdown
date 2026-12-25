@@ -19,7 +19,7 @@ impl Trait for DouJiTrait {
 
     fn on_counter_success(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         let current = ctx.get_trait_buff_stacks(side_idx, "斗技");
-        ctx.add_trait_buff(side_idx, "斗技", current + 1);
+        ctx.add_trait_buff(side_idx, "斗技", current + damage_core::balance::Integer::PvpDouJiTraitOnCounterSuccess1.get(1));
     }
 
     fn get_fixed_power_modifier(
@@ -31,6 +31,6 @@ impl Trait for DouJiTrait {
         let pet = state.sides[side_idx].current_pet();
         let stacks = pet.trait_buffs.get("斗技").copied().unwrap_or(0);
         if stacks <= 0 { return 0; }
-        stacks * Self::POWER_BONUS_PER_STACK
+        stacks * damage_core::balance::Integer::DouJiTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK)
     }
 }

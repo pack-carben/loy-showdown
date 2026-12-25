@@ -5,6 +5,6 @@ pub struct DuoRenSuSheTrait;
 
 impl Trait for DuoRenSuSheTrait {
     fn energy_cap(&self) -> i32 {
-        999
+        damage_core::balance::Integer::EnergyExtendedCapacity.get(999)
     }
 }

@@ -3,5 +3,5 @@ use crate::abilities::skill_effect::SkillEffect;
 /// 撕裂 — 应对成功时 100% 吸血。
 pub struct SiLieSkillEffect;
 impl SkillEffect for SiLieSkillEffect {
-    fn lifesteal_rate(&self) -> f64 { 1.0 }
+    fn lifesteal_rate(&self) -> f64 { damage_core::balance::Ratio::PvpSiLieSkillEffectLifestealRate1.get(1.0) }
 }

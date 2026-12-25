@@ -13,7 +13,7 @@ impl Trait for BoLangGuTrait {
     fn on_ally_after_skill_damage(&self, ctx: &mut dyn EffectContext, _side_idx: usize, my_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _type_modifier: f64) {
         if !skill.is_status() { return; }
         let current = ctx.get_trait_buff_stacks_by_pet_idx(_side_idx, my_idx, "拨浪鼓");
-        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "拨浪鼓", current + 1);
+        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "拨浪鼓", current + damage_core::balance::Integer::PvpBoLangGuTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     fn get_fixed_power_modifier(
@@ -31,7 +31,7 @@ impl Trait for BoLangGuTrait {
             .get("拨浪鼓")
             .copied()
             .unwrap_or(0);
-        stacks.max(0) * 10
+        stacks.max(0) * damage_core::balance::Integer::PvpBoLangGuTraitGetFixedPowerModifier1.get(10)
     }
 }
 

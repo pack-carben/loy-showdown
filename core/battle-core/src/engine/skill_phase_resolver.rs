@@ -1016,7 +1016,7 @@ impl SkillPhaseResolver {
     /// 同回合**首次施加**印记抑制（`dragon_mark_applied_turn == 当前回合` → 跳过），
     /// 刷新（旧回合号）正常触发。攻击路径与状态/防御路径都调用（龙威即状态 3 费）。
     fn resolve_dragon_mark_buff(state: &mut BattleState, attacker_idx: usize, skill: &BattleSkillSpec) {
-        if state.sides[attacker_idx].current_pet().fainted || skill.energy_cost != 3 {
+        if state.sides[attacker_idx].current_pet().fainted || skill.energy_cost != damage_core::balance::Integer::ComboTriggerCost.get(3) {
             return;
         }
         if state.sides[attacker_idx]
@@ -1679,7 +1679,7 @@ impl SkillPhaseResolver {
         // 数据现状：58/58 防御技能 `self_cooldown = 0` ⇒ 基础冷却不能靠数据，必须是
         // **类别规则**（写在引擎，单一实现）。自带冷却更大时取自带值（不压成 1）。
         let cooldown_turns = if skill.is_defense() {
-            skill.self_cooldown.max(1)
+            skill.self_cooldown.max(damage_core::balance::Integer::DefenseMinimumCooldown.get(1))
         } else {
             skill.self_cooldown
         };
@@ -1819,7 +1819,7 @@ impl SkillPhaseResolver {
             );
             // ── 3 耗技能使用计数（圣龙的心愿 ADR-304）：按基础能耗（直读口径，
             // [TODO·DBT-ENGINE-041]），聚能（0 耗）天然不计。
-            if skill.energy_cost == 3 {
+            if skill.energy_cost == damage_core::balance::Integer::ComboTriggerCost.get(3) {
                 state.cost3_skill_use_count[attacker_idx] += 1;
             }
             return true;
@@ -2136,7 +2136,7 @@ impl SkillPhaseResolver {
             if let Some(multiplier) = rider_multiplier {
                 let branch_multiplier = if state.sides[defender_idx].current_pet().used_defense_last_turn
                 {
-                    multiplier * 3.0
+                    multiplier * damage_core::balance::Ratio::PvpSkillPhaseResolverExecuteResolved3.get(3.0)
                 } else {
                     multiplier
                 };
@@ -2521,7 +2521,7 @@ impl SkillPhaseResolver {
         );
         // ── 3 耗技能使用计数（圣龙的心愿 ADR-304，攻击路径；状态路径见上方早
         // 返回分支，互斥不重复）。
-        if skill.energy_cost == 3 {
+        if skill.energy_cost == damage_core::balance::Integer::ComboTriggerCost.get(3) {
             state.cost3_skill_use_count[attacker_idx] += 1;
         }
 
@@ -3074,7 +3074,7 @@ impl SkillPhaseResolver {
             .ability_hooks
             .get_hit_count(state, attacker_idx, skill)
             .max(1)
-            .min(999);
+            .min(damage_core::balance::Integer::HitsLimit.get(999));
         // 应对成功时的连击次数**覆写**（官方文本：「散手」应对状态改为6连击、
         // 「连续爪击」应对状态连击翻倍、「追打」应对状态变为3连击）。
         // 对齐 Dart `_resolveSkill`：`isCounterSuccess` 时以
@@ -3085,7 +3085,7 @@ impl SkillPhaseResolver {
                 let overridden =
                     effect.get_counter_success_hit_count(state, attacker_idx, skill, hit_count);
                 if overridden != hit_count {
-                    hit_count = overridden.clamp(1, 999);
+                    hit_count = overridden.clamp(1, damage_core::balance::Integer::HitsLimit.get(999));
                 }
             }
         }
@@ -3146,7 +3146,7 @@ impl SkillPhaseResolver {
             .ability_hooks
             .get_hit_count(state, attacker_idx, skill)
             .max(1)
-            .min(999);
+            .min(damage_core::balance::Integer::HitsLimit.get(999));
         out.trait_hook = trait_base;
         let mut hit_count = trait_base;
         // 应对成功判定：执行路径读 phase_context（执行中已由 check_counter_success 设置）；
@@ -3162,7 +3162,7 @@ impl SkillPhaseResolver {
                     effect.get_counter_success_hit_count(state, attacker_idx, skill, hit_count);
                 if overridden != hit_count {
                     out.counter_override = Some(overridden);
-                    hit_count = overridden.clamp(1, 999);
+                    hit_count = overridden.clamp(1, damage_core::balance::Integer::HitsLimit.get(999));
                 }
             }
         }
@@ -3247,9 +3247,9 @@ impl SkillPhaseResolver {
         // 「电系+50%」随官方改版移除。
         match state.weather {
             Weather::Rain if skill.r#type == "water" => {
-                power_percent_delta += 0.75;
+                power_percent_delta += damage_core::balance::Ratio::WeatherRainWaterPowerBonus.get(0.75);
                 if let Some(d) = capture.as_deref_mut() {
-                    d.push_channel("weather_rain", 0.75, 0, "");
+                    d.push_channel("weather_rain", damage_core::balance::Ratio::WeatherRainWaterPowerBonus.get(0.75), 0, "");
                 }
             }
             _ => {}
@@ -3726,7 +3726,7 @@ impl SkillPhaseResolver {
             if state.sides[side_idx].current_pet().status_effects.iter().any(|s| {
                 s.r#type == crate::models::status_effect::StatusType::Paralysis
             }) {
-                p -= 1;
+                p -= damage_core::balance::Integer::PriorityParalysis.get(1);
             }
             // 技能级条件优先度（对齐 Dart getConditionalPriorityDelta，
             // 如"扬尘"沙暴天气时本次先手 +1）
@@ -5307,7 +5307,7 @@ impl SkillPhaseResolver {
         cost_change += state.sides[attacker_idx]
             .current_pet()
             .freeze_energy_cost_delta_this_turn
-            .min(10);
+            .min(damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost4.get(10));
 
         // 骰子能耗通道（「游戏的本质」S5 二阶 4 点「技能能耗-1」，ADR-303：
         // 双方在场精灵全技能 -1，字段级账本查询）。
@@ -5323,11 +5323,11 @@ impl SkillPhaseResolver {
         // CORR-BATTLE-011(2026-09-24):costIncrease 按文本为「全技能能耗+1/层」,
         // 移出攻击技门槛;增/减益双向封顶 ±10(最高能耗技能即 10,多了无意义)。
         if let Some(&stacks) = enemy_buffs.get("costIncrease") {
-            cost_change += stacks.min(10);
+            cost_change += stacks.min(damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost5.get(10));
         }
         if skill.is_attack() {
             if let Some(&stacks) = enemy_buffs.get("attackCostIncrease") {
-                cost_change += stacks.min(10);
+                cost_change += stacks.min(damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost6.get(10));
             }
         }
         if let Some(&stacks) = enemy_buffs.get("selectedSkillCostIncrease") {
@@ -5349,11 +5349,11 @@ impl SkillPhaseResolver {
             }
             if let Some(&reduction) = my_pet.trait_buffs.get("costReduction") {
                 // CORR-BATTLE-011:减能耗增益同样封顶 10
-                cost_change -= reduction.min(10);
+                cost_change -= reduction.min(damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost8.get(10));
             }
             // 2026-10-19（赤子之心永久-2）：永久键同样进入实时能耗；换人不清。
             if let Some(&reduction) = my_pet.trait_buffs.get("permanentCostReduction") {
-                cost_change -= reduction.min(10);
+                cost_change -= reduction.min(damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost9.get(10));
             }
             // 机械变式减免：技能位置变化累积 -1/次（对齐 Dart totalCostReduction 第4通道）
             if let Some(&reduction) = my_pet.mechanical_variant_reduction.get(&skill.id) {
@@ -5379,7 +5379,7 @@ impl SkillPhaseResolver {
                     .get(&(skill_index as i32))
                     .is_some_and(|m| m.name == skill.name)
                 {
-                    cost_change -= 1;
+                    cost_change -= damage_core::balance::Integer::CostReductionUnit.get(1);
                 }
             }
             // 湿润印记：全技能能耗 -1/层（乘区通道，对齐 Dart −wetStacks）
@@ -5408,7 +5408,7 @@ impl SkillPhaseResolver {
         // 沙暴天气：地系技能能耗减半（对齐 Dart :1348，整除取小；在印记之后、
         // 条件修正之前——本实现置于条件修正之前，与 Dart 顺序对齐）
         if state.weather == Weather::Sandstorm && skill.r#type == "ground" {
-            energy_cost /= 2;
+            energy_cost /= damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost12.get(2);
         }
         // costImmune:{技能名}（岩脉崩毁）：能耗固定为 4（最高优先级，覆盖所有修正）
         if state
@@ -5417,7 +5417,7 @@ impl SkillPhaseResolver {
             .active_skill_marks
             .contains(&format!("costImmune:{}", skill.name))
         {
-            energy_cost = 4;
+            energy_cost = damage_core::balance::Integer::PvpSkillPhaseResolverReadEffectiveEnergyCost1.get(4);
         }
         } // ← end: !skill.is_common（通用技能能耗修正免疫段）
 

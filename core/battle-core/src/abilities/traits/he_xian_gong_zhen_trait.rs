@@ -46,7 +46,7 @@ impl Trait for HeXianGongZhenTrait {
                 state.sides[0].stacks_of(**mark) > 0 || state.sides[1].stacks_of(**mark) > 0
             })
             .count();
-        Self::MAGIC_ATTACK_BONUS_PER_MARK_TYPE * distinct as f64
+        damage_core::balance::Ratio::HeXianGongZhenTraitMagicAttackBonusPerMarkType.get(Self::MAGIC_ATTACK_BONUS_PER_MARK_TYPE) * distinct as f64
     }
 }
 

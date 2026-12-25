@@ -37,7 +37,7 @@ impl Trait for ChongCaoDuoTangTrait {
     ) {
         match skill.r#type.as_str() {
             "grass" => {
-                ctx.grant_random_devotion(side_idx, Self::DEVOTION_PER_GRASS);
+                ctx.grant_random_devotion(side_idx, damage_core::balance::Integer::ChongCaoDuoTangTraitDevotionPerGrass.get(Self::DEVOTION_PER_GRASS));
                 ctx.add_log("  [虫草多糖] 草系技能 → 获得1次随机奉献".to_string());
             }
             "bug" => {
@@ -45,7 +45,7 @@ impl Trait for ChongCaoDuoTangTrait {
                 ctx.add_status_with_source(
                     opponent_idx,
                     StatusType::Parasite,
-                    Self::PARASITE_PER_BUG,
+                    damage_core::balance::Integer::ChongCaoDuoTangTraitParasitePerBug.get(Self::PARASITE_PER_BUG),
                     side_idx,
                 );
                 ctx.add_log("  [虫草多糖] 虫系技能 → 敌方获得1层寄生".to_string());

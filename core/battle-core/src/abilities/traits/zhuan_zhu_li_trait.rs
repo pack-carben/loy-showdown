@@ -26,7 +26,7 @@ impl Trait for ZhuanZhuLiTrait {
         _pet_idx: usize,
         _entry_type: EntryType,
     ) {
-        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, Self::INITIAL_STACKS);
+        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, damage_core::balance::Integer::ZhuanZhuLiTraitInitialStacks.get(Self::INITIAL_STACKS));
 }
 
     fn on_after_skill_damage(&self, ctx: &mut dyn EffectContext,
@@ -54,6 +54,6 @@ impl Trait for ZhuanZhuLiTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ZhuanZhuLiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

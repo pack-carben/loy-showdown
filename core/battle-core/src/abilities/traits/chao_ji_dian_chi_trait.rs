@@ -32,10 +32,10 @@ impl Trait for ChaoJiDianChiTrait {
     ) {
         // 每次入场叠加 1 层双攻加成（上限 MAX_STACKS）
         let current = ctx.get_trait_buff_stacks(side_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS {
+        if current >= damage_core::balance::Integer::ChaoJiDianChiTraitMaxStacks.get(Self::MAX_STACKS) {
             return;
         }
-        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpChaoJiDianChiTraitOnSwitchIn1.get(1));
     }
 
     /// 双攻加成通道（`attack`）：每层 +40%（永久累积，换人保留）。
@@ -49,6 +49,6 @@ impl Trait for ChaoJiDianChiTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ChaoJiDianChiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

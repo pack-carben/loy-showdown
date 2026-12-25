@@ -25,6 +25,6 @@ impl Trait for ShunFengTrait {
         if state.phase_context.current_skill_first_idx != Some(side_idx) {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::ShunFengTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

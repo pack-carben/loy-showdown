@@ -27,9 +27,9 @@ impl Trait for TingQiXiongPuTrait {
         // 仅当技能"原始"能耗为 1 时生效。
         // 判的是 skill.energyCost（原始能耗），而非引擎计算的 effectiveCost，
         // 因此不受浸润特性/湿润印记的减免影响。
-        if skill.energy_cost != 1 {
+        if skill.energy_cost != damage_core::balance::Integer::PvpTingQiXiongPuTraitGetPowerModifier1.get(1) {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::TingQiXiongPuTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

@@ -17,12 +17,12 @@ impl FuFangTangJiTrait {
 impl Trait for FuFangTangJiTrait {
     fn on_turn_end(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         if ctx.get_current_hp(side_idx) < ctx.get_max_hp(side_idx) {
-            let heal = (ctx.get_max_hp(side_idx) as f64 * Self::HEAL_RATIO) as i32;
+            let heal = (ctx.get_max_hp(side_idx) as f64 * damage_core::balance::Ratio::FuFangTangJiTraitHealRatio.get(Self::HEAL_RATIO)) as i32;
             ctx.heal(side_idx, heal);
         }
     }
 
     fn get_poison_tick_extra_count(&self, _state: &BattleState, _ticked_side_idx: usize) -> i32 {
-        Self::EXTRA_TICK_COUNT
+        damage_core::balance::Integer::FuFangTangJiTraitExtraTickCount.get(Self::EXTRA_TICK_COUNT)
     }
 }

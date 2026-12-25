@@ -37,7 +37,7 @@ impl Trait for AbsoluteOrderTrait {
         }
 
         // 非本系攻击 → -50% 减伤
-        Self::DAMAGE_REDUCE_MODIFIER
+        damage_core::balance::Ratio::AbsoluteOrderTraitDamageReduceModifier.get(Self::DAMAGE_REDUCE_MODIFIER)
     }
 }
 

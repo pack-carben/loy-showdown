@@ -25,7 +25,7 @@ impl Trait for TuYaTrait {
         if pet.spec.types.iter().any(|t| t == &skill.r#type) {
             0.0
         } else {
-            Self::POWER_BONUS
+            damage_core::balance::Ratio::TuYaTraitPowerBonus.get(Self::POWER_BONUS)
         }
     }
 }

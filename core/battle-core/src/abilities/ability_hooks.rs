@@ -203,7 +203,7 @@ pub trait AbilityHooks: Send + Sync {
 
     /// 查询指定精灵特性对应的能量上限。
     fn energy_cap_for(&self, _pet: &PetBattleState) -> i32 {
-        10
+        damage_core::balance::Integer::EnergyCapacity.get(10)
     }
 
     /// 查询特性增益是否永久。

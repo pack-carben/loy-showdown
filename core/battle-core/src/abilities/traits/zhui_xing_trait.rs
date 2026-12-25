@@ -26,7 +26,7 @@ impl Trait for ZhuiXingTrait {
         }
         let enemy_idx = state.opponent_index(side_idx);
         let stacks = state.sides[enemy_idx].stacks_of(MarkType::Meteor);
-        Self::POWER_BONUS_PER_STACK * stacks.max(0) as f64
+        damage_core::balance::Ratio::ZhuiXingTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK) * stacks.max(0) as f64
     }
 }
 

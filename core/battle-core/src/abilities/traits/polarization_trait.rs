@@ -28,7 +28,7 @@ impl Trait for PolarizationTrait {
 
         // 攻击系别 ∈ 防御方携带技能系别集合 → 独立 ×0.6 减伤
         if carried_types.contains(attack_type) {
-            Self::DAMAGE_REDUCE_MODIFIER
+            damage_core::balance::Ratio::PolarizationTraitDamageReduceModifier.get(Self::DAMAGE_REDUCE_MODIFIER)
         } else {
             1.0
         }

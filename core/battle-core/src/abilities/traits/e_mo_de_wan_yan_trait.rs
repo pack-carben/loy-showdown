@@ -39,7 +39,7 @@ impl Trait for EMoDeWanYanTrait {
         }
 
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
-        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpEMoDeWanYanTraitOnAfterSkillDamage1.get(1));
     }
 
     /// 双攻加成通道（`attack`）：每层 +50%（永久累积）。
@@ -53,6 +53,6 @@ impl Trait for EMoDeWanYanTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::EMoDeWanYanTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

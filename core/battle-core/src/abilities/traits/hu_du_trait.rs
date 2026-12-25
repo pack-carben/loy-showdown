@@ -45,7 +45,7 @@ impl Trait for HuDuTrait {
             return 0.0;
         }
         if Self::team_has_moe(state, side_idx) {
-            Self::BONUS
+            damage_core::balance::Ratio::HuDuTraitBonus.get(Self::BONUS)
         } else {
             0.0
         }
@@ -70,7 +70,7 @@ impl Trait for HuDuTrait {
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::StatScaling {
             resource: "team_moe".to_string(),
-            per_stack: Self::BONUS,
+            per_stack: damage_core::balance::Ratio::HuDuTraitBonus.get(Self::BONUS),
             channels: vec!["defense".to_string()],
             at_start: "needs_setup".to_string(),
         }]

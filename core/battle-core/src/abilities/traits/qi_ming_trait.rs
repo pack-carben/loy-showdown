@@ -5,6 +5,6 @@ use crate::models::battle_state::BattleState;
 pub struct QiMingTrait;
 impl Trait for QiMingTrait {
     fn get_fixed_power_modifier(&self, _state: &BattleState, _side_idx: usize, skill: &BattleSkillSpec) -> i32 {
-        if skill.name == "虫鸣" { 20 } else { 0 }
+        if skill.name == "虫鸣" { damage_core::balance::Integer::QiMingTraitGetFixedPowerModifierAmount1.get(20) } else { 0 }
     }
 }

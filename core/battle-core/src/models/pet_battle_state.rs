@@ -424,9 +424,9 @@ impl PetBattleState {
             return 0;
         }
         // 保留1HP机制
-        if self.retain_hp_this_turn && amount >= self.current_hp && self.current_hp > 1 {
-            let actual = self.current_hp - 1;
-            self.current_hp = 1;
+        if self.retain_hp_this_turn && amount >= self.current_hp && self.current_hp > damage_core::balance::Integer::GuardRetainedHp.get(1) {
+            let actual = self.current_hp - damage_core::balance::Integer::GuardRetainedHp.get(1);
+            self.current_hp = damage_core::balance::Integer::GuardRetainedHp.get(1);
             return actual;
         }
         let actual = if amount < self.current_hp { amount } else { self.current_hp };
@@ -577,11 +577,11 @@ impl PetBattleState {
             let pre = value as f64 - growth; // = before(L1) × 性格
             let pre2 = if is_hp {
                 // 减去等级与常数项（乘性格前），按 (L+25) 缩放，再加回目标等级的对应项。
-                let tail = from + 10.0;
-                (pre - tail) * ((to + 25.0) / (from + 25.0)) + (to + 10.0)
+                let tail = from + damage_core::balance::Ratio::FormulaStatOffset.get(10.0);
+                (pre - tail) * ((to + damage_core::balance::Ratio::FormulaHpLevel.get(25.0)) / (from + damage_core::balance::Ratio::FormulaHpLevel.get(25.0))) + (to + damage_core::balance::Ratio::FormulaStatOffset.get(10.0))
             } else {
-                let tail = 10.0;
-                (pre - tail) * ((to + 50.0) / (from + 50.0)) + tail
+                let tail = damage_core::balance::Ratio::FormulaStatOffset.get(10.0);
+                (pre - tail) * ((to + damage_core::balance::Ratio::FormulaOtherLevel.get(50.0)) / (from + damage_core::balance::Ratio::FormulaOtherLevel.get(50.0))) + tail
             };
             let out = (pre2 + growth).round() as i32;
             out.max(1)
@@ -662,8 +662,8 @@ impl PetBattleState {
                 // 速度：固定值 +10/层（halved 时减半——棱镜球/绝缘球，~/ 语义=向零截断）
                 BuffKey::Typed { buff_type: BuffType::Speed, halved, .. }
                 | BuffKey::Positive { positive_type: PositiveBuffType::SpeedUp, halved, .. } => {
-                    let delta = 10 * stacks as i64;
-                    speed_stage_flat += if *halved { delta / 2 } else { delta };
+                    let delta = damage_core::balance::Integer::BuffSpeedUnit.get(10) as i64 * stacks as i64;
+                    speed_stage_flat += if *halved { delta / damage_core::balance::Integer::PvpPetBattleStateEffectiveStatParts1.get(2) as i64 } else { delta };
                 }
                 BuffKey::Negative {
                     negative_type: NegativeBuffType::AttackDown,
@@ -694,7 +694,7 @@ impl PetBattleState {
                     ..
                 } => {
                     // 速度减益：固定值 -10/层（对齐 Dart，无 halved 通道）
-                    speed_stage_flat -= 10 * stacks as i64;
+                    speed_stage_flat -= damage_core::balance::Integer::BuffSpeedUnit.get(10) as i64 * stacks as i64;
                 }
                 _ => {}
             }
@@ -718,7 +718,7 @@ impl PetBattleState {
         // 负层数的伤害行 29 行（全部同时带未建模效果），线性 0/29 命中、倒数 15/29 精确命中。
         // 正层数 / 正向条件加成的算术顺序未变（与旧实现逐位一致）。
         let stat_multiplier = |stacks: i64, stat: &str| {
-            let buff_delta = 0.10 * stacks as f64;
+            let buff_delta = damage_core::balance::Ratio::PvpPetBattleStateEffectiveStatParts2.get(0.10) * stacks as f64;
             let conditional_delta = conditional_stat_bonus(stat);
             let net_delta = buff_delta + conditional_delta;
             if net_delta < 0.0 {
@@ -744,9 +744,9 @@ impl PetBattleState {
             .trait_buffs
             .iter()
             .map(|(k, &v)| match k.as_str() {
-                "预警" | "先知" | "哨兵" => 50 * v as i64,
-                "变形活画" => 5 * v as i64,
-                "烈冰钻_速度" => 75 * v as i64,
+                "预警" | "先知" | "哨兵" => damage_core::balance::Integer::AlertSpeed.get(50) as i64 * v as i64,
+                "变形活画" => damage_core::balance::Integer::PaintingSpeed.get(5) as i64 * v as i64,
+                "烈冰钻_速度" => damage_core::balance::Integer::IceDrillSpeed.get(75) as i64 * v as i64,
                 _ => 0,
             })
             .sum();
@@ -836,10 +836,10 @@ impl PetBattleState {
     pub fn life_steal_rate(&self) -> f64 {
         let mut rate = 0.0;
         if let Some(&stacks) = self.trait_buffs.get("渴求") {
-            rate += 0.5 * stacks as f64;
+            rate += damage_core::balance::Ratio::KeQiuTraitLifeStealRatePerStack.get(0.5) * stacks as f64;
         }
         if let Some(&stacks) = self.trait_buffs.get("贪得无厌") {
-            rate += 0.5 * stacks as f64;
+            rate += damage_core::balance::Ratio::TanDeWuYanTraitLifeStealRatePerStack.get(0.5) * stacks as f64;
         }
         if let Some(&percent) = self.trait_buffs.get("契约的形状-暗星球") {
             rate += percent as f64 / 100.0;
@@ -847,7 +847,7 @@ impl PetBattleState {
         // 「贪婪」类技能通道(每层 10%;贪婪 = 10 层 = 100%)
         // 2026-09-24 修复:此前「贪婪」键无任何消费方,效果从未生效(CORR-BATTLE-011)
         if let Some(&stacks) = self.trait_buffs.get("贪婪") {
-            rate += 0.10 * stacks as f64;
+            rate += damage_core::balance::Ratio::PvpPetBattleStateLifeStealRate1.get(0.10) * stacks as f64;
         }
         // 能力等级 buff 通道（buffs + 常驻增/减益三表，与 effective_stats 同遍历口径）
         for (key, entry) in self
@@ -861,7 +861,7 @@ impl PetBattleState {
                 BuffKey::Typed { buff_type: BuffType::Vampirism, .. }
                     | BuffKey::Positive { positive_type: PositiveBuffType::Vampirism, .. }
             ) {
-                rate += 0.10 * entry.stacks as f64;
+                rate += damage_core::balance::Ratio::PvpPetBattleStateLifeStealRate2.get(0.10) * entry.stacks as f64;
             }
         }
         rate
@@ -877,7 +877,7 @@ impl PetBattleState {
             .filter(|s| s.r#type == crate::models::status_effect::StatusType::Freeze)
             .map(|s| s.stacks)
             .sum();
-        ((self.max_hp as i64) * (stacks as i64) * 5 / 100) as i32
+        ((self.max_hp as i64) * (stacks as i64) * damage_core::balance::Integer::StatusFreezePercent.get(5) as i64 / 100) as i32
     }
 
     /// buff 类固定威力加成（对齐 Dart powerFlatDelta）。
@@ -907,13 +907,13 @@ impl PetBattleState {
             .chain(self.permanent_buffs.iter())
             .chain(self.permanent_debuffs.iter())
         {
-            let per_stack = 10 * entry.stacks;
+            let per_stack = damage_core::balance::Integer::BuffPowerUnit.get(10) * entry.stacks;
             total += match key {
                 BuffKey::Typed { buff_type: BuffType::Power, halved, .. } => {
-                    if *halved { per_stack / 2 } else { per_stack }
+                    if *halved { per_stack / damage_core::balance::Integer::PvpPetBattleStateEffectiveStatParts1.get(2) } else { per_stack }
                 }
                 BuffKey::Positive { positive_type: PositiveBuffType::PowerUp, halved, .. } => {
-                    if *halved { per_stack / 2 } else { per_stack }
+                    if *halved { per_stack / damage_core::balance::Integer::PvpPetBattleStateEffectiveStatParts1.get(2) } else { per_stack }
                 }
                 BuffKey::Negative { negative_type: super::buff::NegativeBuffType::PowerDown, .. } => {
                     // 减益条目的 stacks 本身为负（apply_buff 有符号叠加），
@@ -2237,16 +2237,16 @@ impl PetBattleState {
     /// 钳 [1, 99]。
     pub fn battle_level(&self) -> i32 {
         if let Some(truth) = self.level_truth {
-            return truth.clamp(Self::LEVEL_MIN, Self::LEVEL_MAX);
+            return truth.clamp(Self::LEVEL_MIN, damage_core::balance::Integer::PetBattleStateLevelMax.get(Self::LEVEL_MAX));
         }
         let base = self.level_override.unwrap_or(self.spec.level);
-        (base - Self::LEVEL_PER_DOWN_STACK * self.level_down_stacks)
-            .clamp(Self::LEVEL_MIN, Self::LEVEL_MAX)
+        (base - damage_core::balance::Integer::PetBattleStateLevelPerDownStack.get(Self::LEVEL_PER_DOWN_STACK) * self.level_down_stacks)
+            .clamp(Self::LEVEL_MIN, damage_core::balance::Integer::PetBattleStateLevelMax.get(Self::LEVEL_MAX))
     }
 
     /// 降级层总降幅（等级点数；供显示/日志）。
     pub fn level_down_total(&self) -> i32 {
-        Self::LEVEL_PER_DOWN_STACK * self.level_down_stacks
+        damage_core::balance::Integer::PetBattleStateLevelPerDownStack.get(Self::LEVEL_PER_DOWN_STACK) * self.level_down_stacks
     }
 }
 

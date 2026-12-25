@@ -6,6 +6,6 @@ use crate::models::battle_skill_spec::BattleSkillSpec;
 pub struct PowerBoostSkillEffect;
 impl SkillEffect for PowerBoostSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "attack", 10);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::PowerBoostSkillEffectApplyStatusEffectApplyBuff1.get(10));
     }
 }

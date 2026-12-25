@@ -11,6 +11,6 @@ impl Trait for YuJiaQinZhengTrait {
         _state: &crate::models::battle_state::BattleState,
         _side_idx: usize,
     ) -> i32 {
-        -3
+        -damage_core::balance::Integer::PvpYuJiaQinZhengTraitGetLifeLossReductionOnFaint1.get(3)
     }
 }

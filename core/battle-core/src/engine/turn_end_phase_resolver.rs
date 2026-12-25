@@ -18,7 +18,7 @@ pub(crate) fn poison_tick_damage(
     type_modifier: f64,
     incoming_modifier: f64,
 ) -> i32 {
-    let base = (max_hp as f64 * 0.03 * stacks as f64).floor() as i32;
+    let base = (max_hp as f64 * damage_core::balance::Ratio::StatusPoisonTickDamage.get(0.03) * stacks as f64).floor() as i32;
     (base as f64 * type_modifier * incoming_modifier).floor() as i32
 }
 
@@ -38,7 +38,7 @@ pub(crate) fn burn_tick_damage(
     type_modifier: f64,
     incoming_modifier: f64,
 ) -> i32 {
-    (max_hp as f64 * 0.02 * stacks as f64 * type_modifier * incoming_modifier).floor() as i32
+    (max_hp as f64 * damage_core::balance::Ratio::StatusBurnTickDamage.get(0.02) * stacks as f64 * type_modifier * incoming_modifier).floor() as i32
 }
 
 /// 寄生单次 tick 伤害（**公式单点**，ADR-456 P0）。
@@ -46,7 +46,7 @@ pub(crate) fn burn_tick_damage(
 /// `base = floor(maxHp × 2% × 层数)`；`damage = floor(base × 受方减免)`。
 /// 寄生**不参与**属性克制（现有实现即如此），仅按受方减免结算。
 pub(crate) fn parasite_tick_damage(max_hp: i32, stacks: i32, incoming_modifier: f64) -> i32 {
-    let base = (max_hp as f64 * 0.02 * stacks as f64).floor() as i32;
+    let base = (max_hp as f64 * damage_core::balance::Ratio::StatusParasiteTickDamage.get(0.02) * stacks as f64).floor() as i32;
     (base as f64 * incoming_modifier).floor() as i32
 }
 
@@ -389,7 +389,7 @@ impl TurnEndPhaseResolver {
         // 经拦截链结算（与共鸣阶段即时部分同通道）；换下场经 clear_trait_buffs
         // 清除（2026-09-15 用户口径：换下场即失效，再次上场不恢复）。
         if state.sides[side_idx].current_pet().photosynthesis_hot_turns > 0 {
-            let heal_amount = (state.sides[side_idx].current_pet().max_hp as f64 * 0.15) as i32;
+            let heal_amount = (state.sides[side_idx].current_pet().max_hp as f64 * damage_core::balance::Ratio::PhotosynthesisHeal.get(0.15)) as i32;
             let mut actual = 0;
             if heal_amount > 0 {
                 engine.ability_hooks.with_energy_and_heal_callback(state, side_idx, &mut |st| {
@@ -682,7 +682,7 @@ impl TurnEndPhaseResolver {
         }
 
         // 层数减半（向下取整），onBurnTick 钩子可修改衰减结果
-        let default_decayed = burn_stacks / 2;
+        let default_decayed = burn_stacks / damage_core::balance::Integer::StatusBurnDecayDivisor.get(2);
         let new_stacks = engine.ability_hooks.on_burn_tick(state, side_idx, burn_stacks, default_decayed);
         if new_stacks <= 0 {
             let pet = state.sides[side_idx].current_pet_mut();
@@ -750,7 +750,7 @@ impl TurnEndPhaseResolver {
                     // 统一施加漏斗（CORR-BATTLE-012）：冰系精灵免疫冻结
                     // （官方 desc_3007「冰系精灵免疫此效果」），免疫时漏斗记日志。
                     let applied = crate::engine::effect_context::apply_status_checked(
-                        state, side_idx, StatusType::Freeze, 2,
+                        state, side_idx, StatusType::Freeze, damage_core::balance::Integer::WeatherSnowFreezeStacks.get(2),
                     );
                     if applied {
                         let stacks = state.sides[side_idx].current_pet().status_stacks(StatusType::Freeze);
@@ -774,14 +774,14 @@ impl TurnEndPhaseResolver {
                     let pet_name = state.sides[side_idx].current_pet().spec.name.clone();
                     // 集中化施加漏斗（印记替换/吟游之弦共存策略统一收口，
                     // 同 EffectContext::add_mark；回合末无 EffectContext，直呼同构三步）。
-                    state.apply_mark(side_idx, MarkType::ElectricInduction, 1);
+                    state.apply_mark(side_idx, MarkType::ElectricInduction, damage_core::balance::Integer::PvpTurnEndPhaseResolverApplySideWeather1.get(1));
                     state.add_event(BattleEvent::MarkApplied {
                         player_id: state.sides[side_idx].player_id().to_string(),
                         mark_type: crate::engine::effect_context::mark_type_str(
                             MarkType::ElectricInduction,
                         )
                         .to_string(),
-                        stacks: 1,
+                        stacks: damage_core::balance::Integer::PvpTurnEndPhaseResolverApplySideWeather1.get(1),
                     });
                     let stacks = state.sides[side_idx].stacks_of(MarkType::ElectricInduction);
                     state.add_log(format!(
@@ -1415,6 +1415,18 @@ mod tests {
 
     /// CORR-BATTLE-021：游戏百分比取整=向下取整——灼烧 2%×475HP=9.5 → 9
     ///（四舍五入会得 10；用户实机口径 501 一半伤害 250.5→250 同源）。
+    #[test]
+    fn balance_batch_shares_burn_rate_without_changing_defaults() {
+        use damage_core::balance::{with_rules, Ratio, Rules};
+        let before = burn_tick_damage(100, 1, 1.0, 1.0);
+        let mut rules = Rules::default();
+        rules.set_ratio(Ratio::StatusBurnTickDamage, 0.125).unwrap();
+        with_rules(std::sync::Arc::new(rules), || {
+            assert_eq!(burn_tick_damage(100, 1, 1.0, 1.0), 12);
+        });
+        assert_eq!(burn_tick_damage(100, 1, 1.0, 1.0), before);
+    }
+
     #[test]
     fn test_burn_tick_rounds_down() {
         let mut state = create_test_state();

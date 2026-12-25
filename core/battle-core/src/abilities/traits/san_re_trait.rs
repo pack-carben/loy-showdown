@@ -18,7 +18,7 @@ impl SanReTrait {
 
 impl Trait for SanReTrait {
     fn initial_energy(&self) -> i32 {
-        Self::INITIAL_ENERGY
+        damage_core::balance::Integer::SanReTraitInitialEnergy.get(Self::INITIAL_ENERGY)
     }
 
     fn on_ally_after_skill_damage(&self, ctx: &mut dyn EffectContext,
@@ -29,6 +29,6 @@ impl Trait for SanReTrait {
         _type_modifier: f64,
     ) {
         if skill.r#type != "fire" { return; }
-        ctx.gain_energy_by_pet_idx(ally_idx, my_idx, Self::ENERGY_GAIN_PER_TRIGGER);
+        ctx.gain_energy_by_pet_idx(ally_idx, my_idx, damage_core::balance::Integer::SanReTraitEnergyGainPerTrigger.get(Self::ENERGY_GAIN_PER_TRIGGER));
     }
 }

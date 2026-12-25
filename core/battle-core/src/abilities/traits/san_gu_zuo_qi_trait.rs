@@ -36,12 +36,12 @@ impl Trait for SanGuZuoQiTrait {
         _actual_damage: i32,
     ) {
         // 仅当本次技能的实际有效能耗 == 3 时触发
-        if _effective_cost != Self::TARGET_COST { return; }
+        if _effective_cost != damage_core::balance::Integer::SanGuZuoQiTraitTargetCost.get(Self::TARGET_COST) { return; }
 
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS { return; }
+        if current >= damage_core::balance::Integer::SanGuZuoQiTraitMaxStacks.get(Self::MAX_STACKS) { return; }
 
-        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpSanGuZuoQiTraitOnAfterSkillDamage1.get(1));
     }
 
     /// 攻防通道（`attack` 双攻 / `defense` 双防）：每层 +20%（永久累积）。
@@ -55,6 +55,6 @@ impl Trait for SanGuZuoQiTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::SanGuZuoQiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

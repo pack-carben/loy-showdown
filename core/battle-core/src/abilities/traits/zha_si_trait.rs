@@ -11,10 +11,10 @@ impl Trait for ZhaSiTrait {
     fn get_life_loss_reduction_on_faint(&self, state: &BattleState, side_idx: usize) -> i32 {
         // 最后一命不生效：lives == 1 时若再扣即判负
         let lives = state.sides[side_idx].lives;
-        if lives <= 1 {
+        if lives <= damage_core::balance::Integer::FeignDeathLifeThreshold.get(1) {
             return 0;
         }
         // 非最后一命：少损失 1 点魔力（即不扣）
-        1
+        damage_core::balance::Integer::PvpZhaSiTraitGetLifeLossReductionOnFaint1.get(1)
     }
 }

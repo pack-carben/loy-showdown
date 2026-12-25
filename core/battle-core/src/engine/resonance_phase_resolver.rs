@@ -28,9 +28,9 @@ pub fn resonance_type_key(raw: &str) -> &'static str {
 /// 复用同一张表（L1-018 数值单源；2026-11-04 用户报障「合法动作里没有愿力」）。
 pub fn resonance_max_uses(raw: Option<&str>) -> i32 {
     match raw {
-        Some(r) if resonance_type_key(r) == "willpower_enhance" => 2,
-        Some(r) if resonance_type_key(r) == "evolution_power" => 1,
-        Some(r) if resonance_type_key(r) == "photosynthesis_heal" => 1,
+        Some(r) if resonance_type_key(r) == "willpower_enhance" => damage_core::balance::Integer::ResonanceWillpowerEnhanceUses.get(2),
+        Some(r) if resonance_type_key(r) == "evolution_power" => damage_core::balance::Integer::ResonanceEvolutionPowerUses.get(1),
+        Some(r) if resonance_type_key(r) == "photosynthesis_heal" => damage_core::balance::Integer::ResonancePhotosynthesisHealUses.get(1),
         _ => 0,
     }
 }
@@ -39,7 +39,7 @@ pub fn resonance_max_uses(raw: Option<&str>) -> i32 {
 /// 愿力强化冷却 3 回合，进化之力 / 光合治愈无冷却）。
 pub(crate) fn resonance_cooldown_rounds(raw: &str) -> i32 {
     if resonance_type_key(raw) == "willpower_enhance" {
-        3
+        damage_core::balance::Integer::ResonanceWillpowerEnhanceCooldown.get(3)
     } else {
         0
     }
@@ -318,7 +318,7 @@ impl ResonancePhaseResolver {
                     // 即时部分包裹 with_energy_and_heal_callback：注入拦截链
                     // （戏耍的 on_before_heal 拦截 / on_healed 通知），
                     // 对齐 Dart resonance_phase_resolver 的光合治愈实现。
-                    let heal_amount = (state.sides[i].current_pet().max_hp as f64 * 0.15) as i32;
+                    let heal_amount = (state.sides[i].current_pet().max_hp as f64 * damage_core::balance::Ratio::PhotosynthesisHeal.get(0.15)) as i32;
                     if heal_amount > 0 {
                         engine.ability_hooks.with_energy_and_heal_callback(state, i, &mut |st| {
                             let actual = engine.heal_with_interception(st, i, heal_amount, false);
@@ -333,7 +333,7 @@ impl ResonancePhaseResolver {
                     }
                     // 挂持续回复（精灵级）：每回合结束 15% maxHp，持续 3 回合；
                     // 换下场经 clear_trait_buffs 清除（换下场即失效）
-                    state.sides[i].current_pet_mut().photosynthesis_hot_turns = 3;
+                    state.sides[i].current_pet_mut().photosynthesis_hot_turns = damage_core::balance::Integer::PhotosynthesisTicks.get(3);
                 }
                 _ => {
                     state.add_log(format!("  未知共鸣魔法类型：{}", resonance_type));

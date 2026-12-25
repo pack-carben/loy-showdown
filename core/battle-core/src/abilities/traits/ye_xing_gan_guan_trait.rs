@@ -31,7 +31,7 @@ impl Trait for YeXingGanGuanTrait {
         // 当 traitBuffs 中存在标记时返回 +1，否则返回 0。
         let pet = &state.sides[side_idx].current_pet();
         if pet.trait_buffs.contains_key(Self::BUFF_KEY) {
-            1
+            damage_core::balance::Integer::PriorityNocturnal.get(1)
         } else {
             0
         }

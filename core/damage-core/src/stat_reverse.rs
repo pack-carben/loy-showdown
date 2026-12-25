@@ -48,9 +48,9 @@ impl NatureDirection {
     /// 与 [`NatureModifier::modifier_for`] 对应的修正系数。
     pub fn modifier(self) -> f64 {
         match self {
-            NatureDirection::Up => 0.2,
+            NatureDirection::Up => crate::balance::Ratio::PvpNatureModifierModifierFor1.get(0.2),
             NatureDirection::Neutral => 0.0,
-            NatureDirection::Down => -0.1,
+            NatureDirection::Down => -crate::balance::Ratio::PvpNatureModifierModifierFor2.get(0.1),
         }
     }
 }

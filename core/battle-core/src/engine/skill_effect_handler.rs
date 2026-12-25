@@ -298,23 +298,23 @@ impl SkillEffectHandler {
             // 技能走 skill_effects 路径不经过这里，两条路径互斥不会双发。
             "冬至" => {
                 state.weather = Weather::Snow;
-                state.weather_turns = 8;
-                state.add_event(BattleEvent::WeatherChanged { weather: "snow".to_string(), turns: 8 });
+                state.weather_turns = damage_core::balance::Integer::DongZhiSkillEffectApplyStatusEffectSetWeather1.get(8);
+                state.add_event(BattleEvent::WeatherChanged { weather: "snow".to_string(), turns: damage_core::balance::Integer::DongZhiSkillEffectApplyStatusEffectSetWeather1.get(8) });
             }
             "沙涌" => {
                 state.weather = Weather::Sandstorm;
-                state.weather_turns = 8;
-                state.add_event(BattleEvent::WeatherChanged { weather: "sandstorm".to_string(), turns: 8 });
+                state.weather_turns = damage_core::balance::Integer::ShaYongSkillEffectApplyStatusEffectSetWeather1.get(8);
+                state.add_event(BattleEvent::WeatherChanged { weather: "sandstorm".to_string(), turns: damage_core::balance::Integer::ShaYongSkillEffectApplyStatusEffectSetWeather1.get(8) });
             }
             "落雨" => {
                 state.weather = Weather::Rain;
-                state.weather_turns = 8;
-                state.add_event(BattleEvent::WeatherChanged { weather: "rain".to_string(), turns: 8 });
+                state.weather_turns = damage_core::balance::Integer::LuoYuSkillEffectApplyStatusEffectSetWeather1.get(8);
+                state.add_event(BattleEvent::WeatherChanged { weather: "rain".to_string(), turns: damage_core::balance::Integer::LuoYuSkillEffectApplyStatusEffectSetWeather1.get(8) });
             }
             "惊雷" => {
                 state.weather = Weather::Thunder;
-                state.weather_turns = 8;
-                state.add_event(BattleEvent::WeatherChanged { weather: "thunder".to_string(), turns: 8 });
+                state.weather_turns = damage_core::balance::Integer::JingLeiSkillEffectApplyStatusEffectSetWeather1.get(8);
+                state.add_event(BattleEvent::WeatherChanged { weather: "thunder".to_string(), turns: damage_core::balance::Integer::JingLeiSkillEffectApplyStatusEffectSetWeather1.get(8) });
             }
 
             // ── 防御技能（减伤）──
@@ -522,7 +522,7 @@ impl SkillEffectHandler {
             "有效预防" => {
                 let pet = &mut state.sides[attacker_idx].current_pet_mut();
                 pet.incoming_damage_multiplier_this_turn = Some(0.50);
-                pet.pending_priority_delta = 1;
+                pet.pending_priority_delta = damage_core::balance::Integer::PvpYouXiaoYuFangSkillEffectApplyOnCounterSuccess1.get(1);
             }
             "泡沫幻影" => {
                 let pet = &mut state.sides[attacker_idx].current_pet_mut();

@@ -47,13 +47,13 @@ impl Trait for FanYinLieTrait {
             return;
         }
         let current = ctx.get_trait_buff_stacks(defender_idx, Self::ATTACK_COST_KEY);
-        ctx.add_trait_buff(defender_idx, Self::ATTACK_COST_KEY, current + Self::COST_INCREASE);
-        let total = ctx.get_trait_buff_stacks(attacker_idx, Self::TOTAL_KEY) + Self::COST_INCREASE;
+        ctx.add_trait_buff(defender_idx, Self::ATTACK_COST_KEY, current + damage_core::balance::Integer::FanYinLieTraitCostIncrease.get(Self::COST_INCREASE));
+        let total = ctx.get_trait_buff_stacks(attacker_idx, Self::TOTAL_KEY) + damage_core::balance::Integer::FanYinLieTraitCostIncrease.get(Self::COST_INCREASE);
         ctx.add_trait_buff(attacker_idx, Self::TOTAL_KEY, total);
-        ctx.add_trait_buff(attacker_idx, Self::TURNS_KEY, Self::DURATION_TURNS);
+        ctx.add_trait_buff(attacker_idx, Self::TURNS_KEY, damage_core::balance::Integer::FanYinLieTraitDurationTurns.get(Self::DURATION_TURNS));
         ctx.add_log(format!(
             "    [泛音列] 敌方获得聒噪：全攻击技能能耗 +{}（{} 回合）",
-            Self::COST_INCREASE, Self::DURATION_TURNS
+            damage_core::balance::Integer::FanYinLieTraitCostIncrease.get(Self::COST_INCREASE), damage_core::balance::Integer::FanYinLieTraitDurationTurns.get(Self::DURATION_TURNS)
         ));
     }
 

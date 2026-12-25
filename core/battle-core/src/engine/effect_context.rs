@@ -339,7 +339,7 @@ pub trait EffectContext {
     /// 读取指定 side 当前精灵的战斗内有效等级（运行时覆写优先，回退 spec.level；
     /// ADR-202 B3 等级系）。默认 60（测试桩无语义）。
     fn get_battle_level(&self, _side: usize) -> i32 {
-        60
+        damage_core::balance::Integer::PvpLevel.get(60)
     }
 
     /// 设置指定 side 当前精灵的战斗内等级（绝对值，写 level_override；恶龙的奢望入场 +39 用）。
@@ -1339,7 +1339,7 @@ impl<'a> EffectContext for EngineContext<'a> {
         let reduced = {
             let pet = self.state.sides[side].current_pet();
             if pet.spec.trait_name.as_deref() == Some("盗魂铃") && pet.ever_entered_battle {
-                (amount - 4).max(0)
+                (amount - damage_core::balance::Integer::PvpEngineContextAGainEnergy1.get(4)).max(0)
             } else {
                 amount
             }
@@ -1648,7 +1648,7 @@ impl<'a> EffectContext for EngineContext<'a> {
         let pet = &mut self.state.sides[side].current_pet_mut();
         for (_, e) in pet.buffs.iter_mut() {
             if e.polarity == BuffPolarity::Negative {
-                e.stacks *= 2;
+                e.stacks *= damage_core::balance::Integer::PvpEngineContextADoubleNegativeBuffs1.get(2);
             }
         }
         // ADR-344：降级层**不是减益**（官方把 23032730 的 buff_type 由 2 改为 3）
@@ -1678,7 +1678,7 @@ impl<'a> EffectContext for EngineContext<'a> {
     fn double_burn_stacks(&mut self, side: usize) {
         let pet = &mut self.state.sides[side].current_pet_mut();
         if let Some(burn) = pet.status_effects.iter_mut().find(|s| s.r#type == StatusType::Burn) {
-            burn.stacks *= 2;
+            burn.stacks *= damage_core::balance::Integer::PvpEngineContextADoubleBurnStacks1.get(2);
         }
     }
     
@@ -2622,7 +2622,7 @@ impl<'a> EffectContext for EngineContext<'a> {
             .skill_overrides
             .entry(skill_name.to_string())
             .or_insert_with(crate::models::skill_override::SkillOverride::new);
-        entry.power_multiplier *= 2.0;
+        entry.power_multiplier *= damage_core::balance::Ratio::PvpEngineContextADoubleSkillPowerMultiplier1.get(2.0);
     }
 
     fn has_used_attack_skill_this_turn(&self, side: usize) -> bool {
@@ -2638,7 +2638,7 @@ impl<'a> EffectContext for EngineContext<'a> {
         let pet = &mut self.state.sides[side].current_pet_mut();
         for entry in pet.buffs.values_mut() {
             if entry.polarity == BuffPolarity::Positive {
-                entry.stacks *= 2;
+                entry.stacks *= damage_core::balance::Integer::PvpEngineContextADoublePositiveBuffs1.get(2);
             }
         }
     }
@@ -3160,7 +3160,7 @@ impl<'a> EffectContext for EngineContext<'a> {
         let mut offset = 0u128;
         let mut selected: Vec<BattleSkillSpec> = Vec::new();
         let mut selected_types: HashSet<String> = HashSet::new();
-        while selected.len() < 3 && !candidates.is_empty() {
+        while selected.len() < damage_core::balance::Integer::PvpEngineContextAGrantExtraSkillsOnLeader1.get(3) as usize && !candidates.is_empty() {
             let idx = crate::engine::pseudo_random::pick_index_from_seed(
                 base_seed ^ (offset as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
                 candidates.len(),
@@ -3409,13 +3409,13 @@ impl<'a> EffectContext for EngineContext<'a> {
                     pet.next_attack_extra_burst = true;
                 }
                 "天旋地转" => {
-                    power_bonus += 30;
+                    power_bonus += damage_core::balance::Integer::TianXuanDiZhuanSkillEffectGetBurstFixedPowerBonusAmount1.get(30);
                 }
                 "引雷" => {
-                    power_bonus += 20;
+                    power_bonus += damage_core::balance::Integer::YinLeiSkillEffectGetBurstFixedPowerBonusAmount1.get(20);
                 }
                 "电弧" => {
-                    power_bonus += 40;
+                    power_bonus += damage_core::balance::Integer::DianHuSkillEffectGetBurstFixedPowerBonusAmount1.get(40);
                 }
                 "超导" => {
                     cost_delta -= 1;

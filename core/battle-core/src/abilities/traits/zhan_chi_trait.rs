@@ -9,6 +9,6 @@ impl Trait for ZhanChiTrait {
         if skill.r#type == "normal" { Some("flying".to_string()) } else { None }
     }
     fn get_incoming_damage_modifier(&self, state: &BattleState, defender_idx: usize, _attack_type: &str, source: DamageSource, _effective_cost: i32) -> f64 {
-        if source == DamageSource::MainSkill && state.phase_context.current_skill_first_idx != Some(defender_idx) { 1.25 } else { 1.0 }
+        if source == DamageSource::MainSkill && state.phase_context.current_skill_first_idx != Some(defender_idx) { damage_core::balance::Ratio::ZhanChiTraitGetIncomingDamageModifierFactor1.get(1.25) } else { 1.0 }
     }
 }

@@ -16,8 +16,8 @@ impl SkillEffect for FengRaoSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "attack", 14);
-        ctx.apply_buff(attacker_idx, "magicAttack", 14);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::FengRaoSkillEffectApplyStatusEffectApplyBuff1.get(14));
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::FengRaoSkillEffectApplyStatusEffectApplyBuff2.get(14));
     }
 }
 /// 加固 — 物防+14。
@@ -29,7 +29,7 @@ impl SkillEffect for JiaGuSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "defense", 14);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::JiaGuSkillEffectApplyStatusEffectApplyBuff1.get(14));
     }
 }
 /// 润泽 — 魔攻+19。
@@ -41,7 +41,7 @@ impl SkillEffect for RunZeSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "magicAttack", 19);
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::RunZeSkillEffectApplyStatusEffectApplyBuff1.get(19));
     }
 }
 /// 石肤术 — 物防+16、魔防-6。
@@ -53,8 +53,8 @@ impl SkillEffect for ShiFuShuSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "defense", 16);
-        ctx.apply_buff(attacker_idx, "magicDefense", -6);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::ShiFuShuSkillEffectApplyStatusEffectApplyBuff1.get(16));
+        ctx.apply_buff(attacker_idx, "magicDefense", -damage_core::balance::Integer::ShiFuShuSkillEffectApplyStatusEffectApplyBuff2.get(6));
     }
 }
 /// 钧势 — 物防+14、速度-3。
@@ -66,8 +66,8 @@ impl SkillEffect for JunShiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "defense", 14);
-        ctx.apply_buff(attacker_idx, "speed", -3);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::JunShiSkillEffectApplyStatusEffectApplyBuff1.get(14));
+        ctx.apply_buff(attacker_idx, "speed", -damage_core::balance::Integer::JunShiSkillEffectApplyStatusEffectApplyBuff2.get(3));
     }
 }
 /// 鼓劲 — 魔防+17。
@@ -79,7 +79,7 @@ impl SkillEffect for GuJinSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "magicDefense", 17);
+        ctx.apply_buff(attacker_idx, "magicDefense", damage_core::balance::Integer::GuJinSkillEffectApplyStatusEffectApplyBuff1.get(17));
     }
 }
 /// 乘风 — 速度+12。
@@ -91,7 +91,7 @@ impl SkillEffect for ChengFengSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "speed", 12);
+        ctx.apply_buff(attacker_idx, "speed", damage_core::balance::Integer::ChengFengSkillEffectApplyStatusEffectApplyBuff1.get(12));
     }
 }
 /// 锐利眼神 — 敌方物防-12、魔防-12。
@@ -104,8 +104,8 @@ impl SkillEffect for RuiLiYanShenSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "defense", -12);
-        ctx.apply_buff(def_idx, "magicDefense", -12);
+        ctx.apply_buff(def_idx, "defense", -damage_core::balance::Integer::RuiLiYanShenSkillEffectApplyStatusEffectApplyBuff1.get(12));
+        ctx.apply_buff(def_idx, "magicDefense", -damage_core::balance::Integer::RuiLiYanShenSkillEffectApplyStatusEffectApplyBuff2.get(12));
     }
 }
 /// 咆哮 — 敌方物攻-6、速度-6。
@@ -118,8 +118,8 @@ impl SkillEffect for PaoXiaoSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "attack", -6);
-        ctx.apply_buff(def_idx, "speed", -6);
+        ctx.apply_buff(def_idx, "attack", -damage_core::balance::Integer::PaoXiaoSkillEffectApplyStatusEffectApplyBuff1.get(6));
+        ctx.apply_buff(def_idx, "speed", -damage_core::balance::Integer::PaoXiaoSkillEffectApplyStatusEffectApplyBuff2.get(6));
     }
 }
 /// 霜冻 — 敌方魔防-10。
@@ -132,7 +132,7 @@ impl SkillEffect for ShuangDongSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "magicDefense", -10);
+        ctx.apply_buff(def_idx, "magicDefense", -damage_core::balance::Integer::ShuangDongSkillEffectApplyStatusEffectApplyBuff1.get(10));
     }
 }
 /// 雪球 — 敌方速度-9。
@@ -145,7 +145,7 @@ impl SkillEffect for XueQiuSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "speed", -9);
+        ctx.apply_buff(def_idx, "speed", -damage_core::balance::Integer::XueQiuSkillEffectApplyStatusEffectApplyBuff1.get(9));
     }
 }
 /// 化劲 — 自己全技能威力+40。
@@ -157,7 +157,7 @@ impl SkillEffect for HuaJinSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "power", 4);
+        ctx.apply_buff(attacker_idx, "power", damage_core::balance::Integer::HuaJinSkillEffectApplyStatusEffectApplyBuff1.get(4));
     }
 }
 /// 力量吞噬 — 敌方-20、自己+20。
@@ -170,8 +170,8 @@ impl SkillEffect for LiLiangTunShiSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "power", -2);
-        ctx.apply_buff(attacker_idx, "power", 2);
+        ctx.apply_buff(def_idx, "power", -damage_core::balance::Integer::LiLiangTunShiSkillEffectApplyStatusEffectApplyBuff1.get(2));
+        ctx.apply_buff(attacker_idx, "power", damage_core::balance::Integer::LiLiangTunShiSkillEffectApplyStatusEffectApplyBuff2.get(2));
     }
 }
 /// 孢子 — 敌方+1层寄生。
@@ -198,7 +198,7 @@ impl SkillEffect for YinRanSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_status(def_idx, StatusType::Burn, 10);
+        ctx.add_status(def_idx, StatusType::Burn, damage_core::balance::Integer::YinRanSkillEffectApplyStatusEffectAddStatus1.get(10));
     }
 }
 /// 毒孢子 — 敌方+5层中毒。
@@ -211,7 +211,7 @@ impl SkillEffect for DuBaoZiSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_status(def_idx, StatusType::Poison, 5);
+        ctx.add_status(def_idx, StatusType::Poison, damage_core::balance::Integer::DuBaoZiSkillEffectApplyStatusEffectAddStatus1.get(5));
     }
 }
 /// 霜降 — 敌方+4层冻结。
@@ -224,7 +224,7 @@ impl SkillEffect for ShuangJiangSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_status(def_idx, StatusType::Freeze, 4);
+        ctx.add_status(def_idx, StatusType::Freeze, damage_core::balance::Integer::ShuangJiangSkillEffectApplyStatusEffectAddStatus1.get(4));
     }
 }
 /// 徒长 — 自己+10能量。
@@ -236,7 +236,7 @@ impl SkillEffect for TuZhangSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.gain_energy(attacker_idx, 10);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::TuZhangSkillEffectApplyStatusEffectGainEnergy1.get(10));
     }
 }
 /// 休息回复 — 自己+30%生命。
@@ -249,7 +249,7 @@ impl SkillEffect for XiuXiHuiFuSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let max_hp = ctx.get_max_hp(attacker_idx);
-        let heal = (max_hp as f64 * 0.30) as i32;
+        let heal = (max_hp as f64 * damage_core::balance::Ratio::XiuXiHuiFuSkillEffectApplyStatusEffectFactor1.get(0.30)) as i32;
         ctx.heal(attacker_idx, heal);
     }
 }
@@ -262,9 +262,9 @@ impl SkillEffect for GenXiShouSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.gain_energy(attacker_idx, 4);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::GenXiShouSkillEffectApplyStatusEffectGainEnergy1.get(4));
         let max_hp = ctx.get_max_hp(attacker_idx);
-        let heal = (max_hp as f64 * 0.15) as i32;
+        let heal = (max_hp as f64 * damage_core::balance::Ratio::GenXiShouSkillEffectApplyStatusEffectFactor1.get(0.15)) as i32;
         ctx.heal(attacker_idx, heal);
     }
 }
@@ -285,8 +285,8 @@ impl SkillEffect for JiaMeiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.gain_energy(attacker_idx, 2);
-        ctx.add_devotion(attacker_idx, DevotionType::Doze, 1);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::JiaMeiSkillEffectApplyStatusEffectGainEnergy1.get(2));
+        ctx.add_devotion(attacker_idx, DevotionType::Doze, damage_core::balance::Integer::JiaMeiSkillEffectApplyStatusEffectAddDevotion1.get(1));
     }
 }
 /// 主场优势 — 自己获得1层攻击印记。
@@ -298,7 +298,7 @@ impl SkillEffect for ZhuChangYouShiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Attack, 1);
+        ctx.add_mark(attacker_idx, MarkType::Attack, damage_core::balance::Integer::ZhuChangYouShiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 光合作用 — 自己获得1层光合印记。
@@ -310,7 +310,7 @@ impl SkillEffect for GuangHeZuoYongSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Photo, 1);
+        ctx.add_mark(attacker_idx, MarkType::Photo, damage_core::balance::Integer::GuangHeZuoYongSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 加油 — 自己获得1层萌芽印记。
@@ -322,7 +322,7 @@ impl SkillEffect for JiaYouSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Sprout, 1);
+        ctx.add_mark(attacker_idx, MarkType::Sprout, damage_core::balance::Integer::JiaYouSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 增程电池 — 自己获得1层蓄电印记。
@@ -334,7 +334,7 @@ impl SkillEffect for ZengChengDianChiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Electric, 1);
+        ctx.add_mark(attacker_idx, MarkType::Electric, damage_core::balance::Integer::ZengChengDianChiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 蓄势待发 — 自己获得1层蓄势印记。
@@ -346,7 +346,7 @@ impl SkillEffect for XuShiDaiFaSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Charge, 1);
+        ctx.add_mark(attacker_idx, MarkType::Charge, damage_core::balance::Integer::XuShiDaiFaSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 风起 — 自己获得1层风起印记。
@@ -358,7 +358,7 @@ impl SkillEffect for FengQiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Wind, 1);
+        ctx.add_mark(attacker_idx, MarkType::Wind, damage_core::balance::Integer::FengQiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 龙威 — 自己获得1层龙噬印记。
@@ -370,13 +370,13 @@ impl SkillEffect for LongWeiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Dragon, 1);
+        ctx.add_mark(attacker_idx, MarkType::Dragon, damage_core::balance::Integer::LongWeiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::SelfMark {
             mark: "dragon".to_string(),
-            stacks: 1,
+            stacks: damage_core::balance::Integer::PvpLongWeiSkillEffectRuleCapabilities1.get(1),
             timing: "on_use".to_string(),
         }]
     }
@@ -390,7 +390,7 @@ impl SkillEffect for DaShiSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.add_mark(attacker_idx, MarkType::Wet, 1);
+        ctx.add_mark(attacker_idx, MarkType::Wet, damage_core::balance::Integer::DaShiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 棘刺 — 敌方获得1层棘刺印记。
@@ -403,7 +403,7 @@ impl SkillEffect for JiCiSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Thorn, 1);
+        ctx.add_mark(def_idx, MarkType::Thorn, damage_core::balance::Integer::JiCiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 降灵 — 敌方获得1层降灵印记。
@@ -416,7 +416,7 @@ impl SkillEffect for JiangLingSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Spirit, 1);
+        ctx.add_mark(def_idx, MarkType::Spirit, damage_core::balance::Integer::JiangLingSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 疫病吐息 — 敌方获得1层中毒印记。
@@ -429,7 +429,7 @@ impl SkillEffect for YiBingTuXiSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Poison, 1);
+        ctx.add_mark(def_idx, MarkType::Poison, damage_core::balance::Integer::YiBingTuXiSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 速冻 — 敌方获得2层减速印记。
@@ -438,8 +438,8 @@ impl SkillEffect for SuDongSkillEffect {
     fn rule_capabilities(&self) -> Vec<crate::abilities::rule_capability::RuleCapability> {
         vec![crate::abilities::rule_capability::RuleCapability::EnemyMark {
             mark: "slow".to_string(),
-            stacks: 2,
-            per_stack: 10,
+            stacks: damage_core::balance::Integer::PvpSuDongSkillEffectRuleCapabilities1.get(2),
+            per_stack: damage_core::balance::Integer::PvpSuDongSkillEffectRuleCapabilities2.get(10),
             timing: "on_use".to_string(),
         }]
     }
@@ -451,7 +451,7 @@ impl SkillEffect for SuDongSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Slow, 2);
+        ctx.add_mark(def_idx, MarkType::Slow, damage_core::balance::Integer::SuDongSkillEffectApplyStatusEffectAddMark1.get(2));
     }
 }
 /// 星轨裂变 — 敌方获得2层星陨印记。
@@ -464,7 +464,7 @@ impl SkillEffect for XingGuiLieBianSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Meteor, 2);
+        ctx.add_mark(def_idx, MarkType::Meteor, damage_core::balance::Integer::XingGuiLieBianSkillEffectApplyStatusEffectAddMark1.get(2));
     }
 }
 /// 超维投射 — 敌方获得4层星陨印记。
@@ -477,7 +477,7 @@ impl SkillEffect for ChaoWeiTouSheSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Meteor, 4);
+        ctx.add_mark(def_idx, MarkType::Meteor, damage_core::balance::Integer::ChaoWeiTouSheSkillEffectApplyStatusEffectAddMark1.get(4));
     }
 }
 /// 空间压迫 — 物伤+敌方星陨印记1层。
@@ -493,7 +493,7 @@ impl SkillEffect for KongJianYaPoSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_mark(defender_idx, MarkType::Meteor, 1);
+        ctx.add_mark(defender_idx, MarkType::Meteor, damage_core::balance::Integer::KongJianYaPoSkillEffectApplyAfterDamageAddMark1.get(1));
     }
 }
 /// 提气 — 自己power+4。
@@ -523,7 +523,7 @@ impl SkillEffect for PaiQiSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "power", -2);
+        ctx.apply_buff(def_idx, "power", -damage_core::balance::Integer::PaiQiSkillEffectApplyStatusEffectApplyBuff1.get(2));
         if ctx.get_resisted_since_last_reset(attacker_idx) {
             ctx.apply_buff(def_idx, "power", -2);
             ctx.reset_resisted_since_last_reset(attacker_idx);
@@ -539,7 +539,7 @@ impl SkillEffect for YuHuaJiaSuSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "power", 2);
+        ctx.apply_buff(attacker_idx, "power", damage_core::balance::Integer::YuHuaJiaSuSkillEffectApplyStatusEffectApplyBuff1.get(2));
     }
 }
 /// 嘲弄 — 自己魔攻+9。
@@ -551,7 +551,7 @@ impl SkillEffect for ChaoNongSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "magicAttack", 9);
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::ChaoNongSkillEffectApplyStatusEffectApplyBuff1.get(9));
     }
 }
 /// 贮藏 — 自己双攻+5+0能耗技能数×5。
@@ -564,8 +564,8 @@ impl SkillEffect for ZhuCangSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let zero_cost = ctx.get_zero_cost_skill_count(attacker_idx);
-        ctx.apply_buff(attacker_idx, "attack", 5 + zero_cost * 5);
-        ctx.apply_buff(attacker_idx, "magicAttack", 5 + zero_cost * 5);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::ZhuCangSkillEffectApplyStatusEffectAmount1.get(5) + zero_cost * damage_core::balance::Integer::ZhuCangSkillEffectApplyStatusEffectApplyBuff1.get(5));
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::ZhuCangSkillEffectApplyStatusEffectAmount2.get(5) + zero_cost * damage_core::balance::Integer::ZhuCangSkillEffectApplyStatusEffectApplyBuff2.get(5));
     }
 }
 /// 极限撕裂 — 物伤+生命>50%自己双攻-5。
@@ -581,9 +581,9 @@ impl SkillEffect for JiXianSiLieSkillEffect {
     ) {
         let max_hp = ctx.get_max_hp(attacker_idx);
         let current_hp = ctx.get_current_hp(attacker_idx);
-        if current_hp > max_hp / 2 {
-            ctx.apply_buff(attacker_idx, "attack", -5);
-            ctx.apply_buff(attacker_idx, "magicAttack", -5);
+        if current_hp > max_hp / damage_core::balance::Integer::JiXianSiLieSkillEffectApplyAfterDamageAmount1.get(2) {
+            ctx.apply_buff(attacker_idx, "attack", -damage_core::balance::Integer::JiXianSiLieSkillEffectApplyAfterDamageApplyBuff1.get(5));
+            ctx.apply_buff(attacker_idx, "magicAttack", -damage_core::balance::Integer::JiXianSiLieSkillEffectApplyAfterDamageApplyBuff2.get(5));
         }
     }
 }
@@ -603,7 +603,7 @@ impl SkillEffect for FuHuaSkillEffect {
         let def_idx = ctx.opponent_index(attacker_idx);
         let poison = ctx.get_poison_stacks(def_idx);
         if poison > 0 {
-            ctx.apply_buff(def_idx, "attack", -3 * poison);
+            ctx.apply_buff(def_idx, "attack", -damage_core::balance::Integer::FuHuaSkillEffectApplyStatusEffectAmount1.get(3) * poison);
         }
     }
 }
@@ -622,9 +622,9 @@ impl SkillEffect for QiChenDanTianSkillEffect {
         skill: &BattleSkillSpec,
     ) {
         let max_hp = ctx.get_max_hp(attacker_idx);
-        let heal = (max_hp as f64 * 0.60) as i32;
+        let heal = (max_hp as f64 * damage_core::balance::Ratio::QiChenDanTianSkillEffectApplyStatusEffectFactor1.get(0.60)) as i32;
         ctx.heal(attacker_idx, heal);
-        ctx.apply_buff(attacker_idx, "attack", 13);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::QiChenDanTianSkillEffectApplyStatusEffectApplyBuff1.get(13));
         // 使用本体即消耗累积的应对能耗减免（对齐 Dart「使用气沉丹田后重置为 0」；
         // 本次的减免已在能耗计算阶段生效，此处重置影响的是后续回合）
         ctx.reset_skill_counter_cost_delta(attacker_idx, &skill.name);
@@ -638,7 +638,7 @@ impl SkillEffect for QiChenDanTianSkillEffect {
         _counter_skill: &BattleSkillSpec,
         _countered_side: usize,
     ) {
-        ctx.add_skill_counter_cost_delta(side_idx, &own_skill.name, -3);
+        ctx.add_skill_counter_cost_delta(side_idx, &own_skill.name, -damage_core::balance::Integer::QiChenDanTianSkillEffectOnAnyCounterSuccessAddSkillCounterCostDelta1.get(3));
     }
 }
 /// 勾魂 — 偷取敌方3能量。
@@ -665,7 +665,7 @@ impl SkillEffect for FuYangHuaSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.gain_energy_backup(attacker_idx, 3);
+        ctx.gain_energy_backup(attacker_idx, damage_core::balance::Integer::FuYangHuaSkillEffectApplyStatusEffectGainEnergyBackup1.get(3));
     }
 }
 /// 雾气环绕 — 回复敌方技能总能耗/2。
@@ -693,7 +693,7 @@ impl SkillEffect for ZhenCiSheJiSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.gain_energy(attacker_idx, 7);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::ZhenCiSheJiSkillEffectApplyAfterDamageGainEnergy1.get(7));
     }
 }
 /// 冰封 — 物伤+敌方冻结层数×1能量。

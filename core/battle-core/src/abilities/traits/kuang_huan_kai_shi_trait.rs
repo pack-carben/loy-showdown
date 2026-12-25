@@ -30,13 +30,13 @@ impl Trait for KuangHuanKaiShiTrait {
         // 生成端（DBT-ENGINE-008 N 段）：随机精灵池由快照注入（`random_pet_pool`），
         // Web 从图鉴构建（最高阶非首领形态、排除传说家族）。
         // 池空 → 安全降级（仅克制伤害+25%），对齐参考端 generator==null 分支。
-        let spawned = ctx.take_carnival_random_pets(side_idx, pet_idx, 3);
+        let spawned = ctx.take_carnival_random_pets(side_idx, pet_idx, damage_core::balance::Integer::CarnivalCount.get(3) as usize);
         if spawned > 0 {
             ctx.add_log(format!("    [狂欢开始] 变化出 {} 只随机精灵", spawned));
         }
         ctx.mark_random_pets_generated(side_idx, pet_idx);
     }
     fn get_type_modifier_override(&self, _state: &BattleState, _attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, original_modifier: f64) -> Option<f64> {
-        if original_modifier > 1.0 { Some(original_modifier * 1.25) } else { None }
+        if original_modifier > 1.0 { Some(original_modifier * damage_core::balance::Ratio::CarnivalWeaknessMultiplier.get(1.25)) } else { None }
     }
 }

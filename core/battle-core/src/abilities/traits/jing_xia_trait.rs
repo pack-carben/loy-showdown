@@ -26,7 +26,7 @@ impl Trait for JingXiaTrait {
         let attacker = state.sides[attacker_idx].current_pet();
 
         // 攻击方能量为 0 时完全免疫
-        if attacker.energy == 0 {
+        if attacker.energy == damage_core::balance::Integer::FrightEmptyEnergy.get(0) {
             0.0
         } else {
             1.0

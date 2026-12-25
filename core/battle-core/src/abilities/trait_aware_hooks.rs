@@ -502,7 +502,7 @@ impl AbilityHooks for TraitAwareHooks {
             .as_deref()
             .and_then(|name| self.registry.resolve(name))
             .map(|t| t.energy_cap())
-            .unwrap_or(10)
+            .unwrap_or(damage_core::balance::Integer::EnergyCapacity.get(10))
     }
 
     fn is_trait_buff_permanent(&self, trait_name: &str) -> bool {
@@ -657,7 +657,7 @@ impl AbilityHooks for TraitAwareHooks {
             }
             if let Some(t) = self.trait_of(state, holder_side) {
                 if let Some(override_val) = t.get_hit_count_override(state, side_idx, skill) {
-                    return override_val.max(1).min(999);
+                    return override_val.max(1).min(damage_core::balance::Integer::HitsLimit.get(999));
                 }
             }
         }
@@ -668,7 +668,7 @@ impl AbilityHooks for TraitAwareHooks {
             .map(|t| t.get_hit_count(state, side_idx, skill))
             .unwrap_or_else(|| skill.max_hits.unwrap_or(1).max(1));
         // 注意：buffs 连击增减由引擎层聚合，此处仅返回特性基础值
-        trait_hit_count.max(1).min(999)
+        trait_hit_count.max(1).min(damage_core::balance::Integer::HitsLimit.get(999))
     }
 
     /// 只读诊断（ADR-434 特性生效点）：逐特性 × 六维列出**非中性**的条件加成。

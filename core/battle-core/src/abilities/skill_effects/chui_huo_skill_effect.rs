@@ -27,7 +27,7 @@ impl SkillEffect for ChuiHuoSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_power_delta(side_idx, &own_skill.name, 20);
+        ctx.add_skill_power_delta(side_idx, &own_skill.name, damage_core::balance::Integer::ChuiHuoSkillEffectOnAfterSkillUsedAddSkillPowerDelta1.get(20));
     }
 }
 

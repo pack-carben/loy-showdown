@@ -27,24 +27,24 @@ impl Trait for XiShouHuaBaoTrait {
         if ctx.get_bloodline_type(side_idx, _pet_idx).unwrap_or_default() != "type" { return; }
         let opponent = ctx.opponent_index(side_idx);
         match element.as_str() {
-            "electric" => ctx.apply_buff(side_idx, "speed", 10),
-            "light" => ctx.apply_buff(side_idx, "magicAttack", 8),
-            "ice" => ctx.add_status(opponent, StatusType::Freeze, 2),
-            "normal" => ctx.apply_buff(side_idx, "power", 4),
-            "bug" => ctx.apply_buff(opponent, "defense", -8),
-            "flying" => ctx.add_trait_buff(side_idx, "hitCount", 3),
-            "ghost" => ctx.lose_energy(opponent, 2),
-            "grass" => { let heal = (ctx.get_max_hp(side_idx) as f64 * 0.20) as i32; ctx.heal(side_idx, heal); }
-            "water" => ctx.add_trait_buff(side_idx, "costReduction", 2),
-            "cute" => { ctx.apply_buff(opponent, "attack", -6); ctx.apply_buff(opponent, "magicAttack", -6); }
-            "dragon" => ctx.apply_buff(opponent, "magicDefense", -8),
-            "poison" => ctx.add_status(opponent, StatusType::Poison, 2),
-            "ground" => { ctx.apply_buff(opponent, "speed", -6); ctx.add_trait_buff(opponent, "hitCount", -3); }
-            "phantom" => ctx.add_mark(opponent, MarkType::Meteor, 2),
-            "dark" => ctx.apply_buff(side_idx, "vampirism", 5),
-            "machine" => { ctx.apply_buff(side_idx, "defense", 6); ctx.apply_buff(side_idx, "magicDefense", 6); }
-            "fire" => ctx.add_status(opponent, StatusType::Burn, 6),
-            "fighting" => ctx.apply_buff(side_idx, "attack", 8),
+            "electric" => ctx.apply_buff(side_idx, "speed", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff1.get(10)),
+            "light" => ctx.apply_buff(side_idx, "magicAttack", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff2.get(8)),
+            "ice" => ctx.add_status(opponent, StatusType::Freeze, damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInAddStatus1.get(2)),
+            "normal" => ctx.apply_buff(side_idx, "power", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff3.get(4)),
+            "bug" => ctx.apply_buff(opponent, "defense", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff4.get(8)),
+            "flying" => ctx.add_trait_buff(side_idx, "hitCount", damage_core::balance::Integer::PvpXiShouHuaBaoTraitOnSwitchIn1.get(3)),
+            "ghost" => ctx.lose_energy(opponent, damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInLoseEnergy1.get(2)),
+            "grass" => { let heal = (ctx.get_max_hp(side_idx) as f64 * damage_core::balance::Ratio::XiShouHuaBaoTraitOnSwitchInFactor1.get(0.20)) as i32; ctx.heal(side_idx, heal); }
+            "water" => ctx.add_trait_buff(side_idx, "costReduction", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInAmount1.get(2)),
+            "cute" => { ctx.apply_buff(opponent, "attack", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff5.get(6)); ctx.apply_buff(opponent, "magicAttack", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff6.get(6)); }
+            "dragon" => ctx.apply_buff(opponent, "magicDefense", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff7.get(8)),
+            "poison" => ctx.add_status(opponent, StatusType::Poison, damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInAddStatus2.get(2)),
+            "ground" => { ctx.apply_buff(opponent, "speed", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff8.get(6)); ctx.add_trait_buff(opponent, "hitCount", -damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff9.get(3)); }
+            "phantom" => ctx.add_mark(opponent, MarkType::Meteor, damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInAddMark1.get(2)),
+            "dark" => ctx.apply_buff(side_idx, "vampirism", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff10.get(5)),
+            "machine" => { ctx.apply_buff(side_idx, "defense", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff11.get(6)); ctx.apply_buff(side_idx, "magicDefense", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff12.get(6)); }
+            "fire" => ctx.add_status(opponent, StatusType::Burn, damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInAddStatus3.get(6)),
+            "fighting" => ctx.apply_buff(side_idx, "attack", damage_core::balance::Integer::XiShouHuaBaoTraitOnSwitchInApplyBuff13.get(8)),
             _ => {}
         }
     }

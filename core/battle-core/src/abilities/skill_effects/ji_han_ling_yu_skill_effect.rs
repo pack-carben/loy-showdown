@@ -28,7 +28,7 @@ impl SkillEffect for JiHanLingYuSkillEffect {
             ctx.add_status(defender_idx, StatusType::Freeze, current_freeze);
             ctx.add_log(format!(
                 "    [应对·极寒领域] 冻结层数翻倍：{current_freeze} → {}",
-                current_freeze * 2
+                current_freeze * damage_core::balance::Integer::PvpJiHanLingYuSkillEffectApplyOnCounterSuccess1.get(2)
             ));
         } else {
             ctx.add_log("    [应对·极寒领域] 敌方无冻结层数，无效果".to_string());

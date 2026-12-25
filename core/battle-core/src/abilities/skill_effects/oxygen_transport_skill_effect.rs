@@ -6,7 +6,7 @@ use crate::models::battle_skill_spec::BattleSkillSpec;
 pub struct OxygenTransportSkillEffect;
 impl SkillEffect for OxygenTransportSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.gain_energy(attacker_idx, 4);
-        ctx.apply_buff(attacker_idx, "magicAttack", 7);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::OxygenTransportSkillEffectApplyStatusEffectGainEnergy1.get(4));
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::OxygenTransportSkillEffectApplyStatusEffectApplyBuff1.get(7));
     }
 }

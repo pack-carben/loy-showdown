@@ -57,7 +57,7 @@ impl Trait for XiangZhengTrait {
             return 0;
         };
         if pet.permanent_swift_skill_names.contains(&skill.name) {
-            1
+            damage_core::balance::Integer::PvpXiangZhengTraitGetPriorityModifier1.get(1)
         } else {
             0
         }

@@ -28,6 +28,6 @@ impl Trait for BuYiTrait {
         if skill.has_additional_effects {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::BuYiTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

@@ -25,20 +25,20 @@ impl Trait for ShiKeTrait {
         vec![RuleCapability::StatusConversion {
             from: "poison_status".to_string(),
             to: "poison_mark".to_string(),
-            ratio: 1.0 / Self::POISON_PER_MARK as f64,
+            ratio: 1.0 / damage_core::balance::Integer::ShiKeTraitPoisonPerMark.get(Self::POISON_PER_MARK) as f64,
         }]
     }
 
     fn on_turn_end(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         let enemy_idx = ctx.opponent_index(side_idx);
         let poison_stacks = ctx.get_poison_stacks(enemy_idx);
-        let convertible = (poison_stacks / Self::POISON_PER_MARK) * Self::POISON_PER_MARK;
+        let convertible = (poison_stacks / damage_core::balance::Integer::ShiKeTraitPoisonPerMark.get(Self::POISON_PER_MARK)) * damage_core::balance::Integer::ShiKeTraitPoisonPerMark.get(Self::POISON_PER_MARK);
         if convertible <= 0 {
             return;
         }
         // 成对转化：只扣减可配对的层数，余数保留为中毒状态。
         let consumed = ctx.consume_status_stacks(enemy_idx, StatusType::Poison, convertible);
-        let marks = consumed / Self::POISON_PER_MARK;
+        let marks = consumed / damage_core::balance::Integer::ShiKeTraitPoisonPerMark.get(Self::POISON_PER_MARK);
         if marks <= 0 {
             return;
         }

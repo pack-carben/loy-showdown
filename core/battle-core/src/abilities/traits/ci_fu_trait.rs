@@ -39,7 +39,7 @@ impl Trait for CiFuTrait {
         // 返回固定反击配置（无属性/物理/50 威力），引擎按此计算反击伤害并应用到攻击方。
         // repeatPerHit=true：引擎循环 hitCount 次，每次独立计算并应用一次反击。
         Some(CounterAttack {
-            power: Self::COUNTER_POWER,
+            power: damage_core::balance::Integer::CiFuTraitCounterPower.get(Self::COUNTER_POWER),
             r#type: Self::COUNTER_TYPE.to_string(),
             category: "physical".to_string(),
             repeat_per_hit: true,

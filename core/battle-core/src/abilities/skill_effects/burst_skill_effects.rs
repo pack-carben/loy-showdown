@@ -47,7 +47,7 @@ impl SkillEffect for TianXuanDiZhuanSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        30
+        damage_core::balance::Integer::TianXuanDiZhuanSkillEffectGetBurstFixedPowerBonusAmount1.get(30)
     }
 }
 
@@ -63,7 +63,7 @@ impl SkillEffect for YinLeiSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        20
+        damage_core::balance::Integer::YinLeiSkillEffectGetBurstFixedPowerBonusAmount1.get(20)
     }
 }
 
@@ -79,7 +79,7 @@ impl SkillEffect for DianHuSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        40
+        damage_core::balance::Integer::DianHuSkillEffectGetBurstFixedPowerBonusAmount1.get(40)
     }
 }
 
@@ -96,7 +96,7 @@ impl SkillEffect for ChaoDaoSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        -2
+        -damage_core::balance::Integer::ChaoDaoSkillEffectGetBurstCostDeltaAmount1.get(2)
     }
 }
 
@@ -133,7 +133,7 @@ impl SkillEffect for LeiBaoSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> i32 {
         // 与能耗同一快照：每种 +10 威力（两次查询读到一致的 N）
-        state.phase_context.burst_count * 10
+        state.phase_context.burst_count * damage_core::balance::Integer::LeiBaoSkillEffectGetBurstFixedPowerBonusAmount1.get(10)
     }
 }
 

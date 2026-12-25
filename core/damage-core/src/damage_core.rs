@@ -159,9 +159,9 @@ impl NatureModifier {
     /// - 其他属性：0.0
     pub fn modifier_for(&self, stat: StatType) -> f64 {
         if self.increased_stat == Some(stat) {
-            0.2
+            crate::balance::Ratio::PvpNatureModifierModifierFor1.get(0.2)
         } else if self.decreased_stat == Some(stat) {
-            -0.1
+            -crate::balance::Ratio::PvpNatureModifierModifierFor2.get(0.1)
         } else {
             0.0
         }
@@ -293,7 +293,7 @@ impl BattleContext {
 impl Default for BattleContext {
     fn default() -> Self {
         Self {
-            attacker_level: 60,
+            attacker_level: crate::balance::Integer::PvpLevel.get(60),
             fixed_power_delta: 0,
             power_percent_delta: 0.0,
             trait_power_percent_delta: 0.0,
@@ -580,7 +580,7 @@ pub fn calculate_type_modifier(effects: &[TypeEffectiveness]) -> f64 {
 
     // 抵抗乘法叠加：每抵抗一次 ×50%
     for _ in 0..resist_count {
-        modifier *= 0.5;
+        modifier *= crate::balance::Ratio::PvpDamageCoreCalculateTypeModifier1.get(0.5);
     }
 
     modifier
@@ -604,7 +604,7 @@ pub fn ko_turns_with_focus(best_damage: i32, defender_hp: i32, energy_cost: i32)
     let cost = energy_cost.max(0) as i64;
     let raw_turns = (f64::from(defender_hp) / f64::from(best_damage)).ceil() as i64;
     let total_energy_cost = raw_turns * cost;
-    let focus_turns = (i64::from(total_energy_cost - 10).max(0) as f64 / 5.0).ceil() as i64;
+    let focus_turns = (i64::from(total_energy_cost - crate::balance::Integer::PvpDamageCoreKoTurnsWithFocus1.get(10) as i64).max(0) as f64 / crate::balance::Ratio::PvpDamageCoreKoTurnsWithFocus2.get(5.0)).ceil() as i64;
     u32::try_from(raw_turns + focus_turns).ok()
 }
 
@@ -655,7 +655,7 @@ pub fn calculate_starfall_mark_power(stacks: i32) -> i32 {
         return 0;
     }
 
-    stacks * stacks + 24 * stacks - 24
+    stacks * stacks + crate::balance::Integer::FormulaStarfallCurve.get(24) * stacks - crate::balance::Integer::FormulaStarfallCurve.get(24)
 }
 
 /// 伤害等级系数 = (等级×45/100 + 10) / 41。
@@ -665,7 +665,7 @@ pub fn calculate_starfall_mark_power(stacks: i32) -> i32 {
 /// 时按本式外推，收敛路径与数据债登记见 docs/数据债台账.md（下赛季非 60 精灵
 /// 上线后用反解链实测校准）。
 pub fn level_coefficient(level: i32) -> f64 {
-    (f64::from(level) * 45.0 / 100.0 + 10.0) / 41.0
+    (f64::from(level) * crate::balance::Ratio::FormulaLevelRate.get(45.0) / 100.0 + crate::balance::Ratio::FormulaLevelOffset.get(10.0)) / crate::balance::Ratio::FormulaDefenseFactor.get(41.0)
 }
 
 /// 计算最终伤害。
@@ -921,15 +921,15 @@ fn stat_value(
     // 禁止改成 f64、禁止把 base/iv 合并回单 core、也禁止调换乘除顺序——都会改变 .5 边界落点。
     let level = cultivation.level as f32;
     let raw = if matches!(stat, StatType::Hp) {
-        let lv = level + 25.0f32;
-        let base_term = (base_stat * 2) as f32 / 100.0f32 * lv;
-        let iv_term = formula_iv as f32 / 100.0f32 * lv;
-        base_term + iv_term + level + 10.0f32
+        let lv = level + crate::balance::Ratio::FormulaHpLevel.get(25.0f64) as f32;
+        let base_term = (base_stat * crate::balance::Integer::PvpDamageCoreStatValue1.get(2)) as f32 / crate::balance::Ratio::PvpDamageCoreStatValue2.get(100.0f64) as f32 * lv;
+        let iv_term = formula_iv as f32 / crate::balance::Ratio::PvpDamageCoreStatValue3.get(100.0f64) as f32 * lv;
+        base_term + iv_term + level + crate::balance::Ratio::FormulaStatOffset.get(10.0f64) as f32
     } else {
-        let lv = level + 50.0f32;
-        let base_term = (base_stat * 2) as f32 / 200.0f32 * lv;
-        let iv_term = formula_iv as f32 / 200.0f32 * lv;
-        base_term + iv_term + 10.0f32
+        let lv = level + crate::balance::Ratio::FormulaOtherLevel.get(50.0f64) as f32;
+        let base_term = (base_stat * crate::balance::Integer::PvpDamageCoreStatValue4.get(2)) as f32 / crate::balance::Ratio::PvpDamageCoreStatValue5.get(200.0f64) as f32 * lv;
+        let iv_term = formula_iv as f32 / crate::balance::Ratio::PvpDamageCoreStatValue6.get(200.0f64) as f32 * lv;
+        base_term + iv_term + crate::balance::Ratio::FormulaStatOffset.get(10.0f64) as f32
     };
     let before_nature = round_stat_f32(raw, rounding_mode);
 

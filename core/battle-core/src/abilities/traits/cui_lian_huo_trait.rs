@@ -30,11 +30,11 @@ impl Trait for CuiLianHuoTrait {
         }
 
         let current = ctx.get_trait_buff_stacks_by_pet_idx(ally_idx, my_idx, "淬炼火");
-        if current >= 10 {
+        if current >= damage_core::balance::Integer::CuiLianHuoTraitOnAllyAfterSkillDamageAmount1.get(10) {
             return;
         }
 
-        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, "淬炼火", current + 1);
+        ctx.set_trait_buff_by_pet_idx(ally_idx, my_idx, "淬炼火", current + damage_core::balance::Integer::PvpCuiLianHuoTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     fn get_conditional_stat_bonus_with_state(
@@ -52,7 +52,7 @@ impl Trait for CuiLianHuoTrait {
         if stacks <= 0 {
             return 0.0;
         }
-        0.10 * stacks as f64
+        damage_core::balance::Ratio::CuiLianHuoTraitGetConditionalStatBonusWithStateFactor1.get(0.10) * stacks as f64
     }
 
     fn get_passive_bonus_label(

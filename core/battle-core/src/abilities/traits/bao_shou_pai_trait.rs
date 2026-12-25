@@ -31,7 +31,7 @@ impl Trait for BaoShouPaiTrait {
         let total_cost: i32 = pet.spec.skills.iter().map(|s| s.energy_cost).sum();
 
         if total_cost < Self::TOTAL_ENERGY_THRESHOLD {
-            Self::DEFENSE_BONUS_RATE
+            damage_core::balance::Ratio::BaoShouPaiTraitDefenseBonusRate.get(Self::DEFENSE_BONUS_RATE)
         } else {
             0.0
         }

@@ -28,8 +28,8 @@ impl Trait for LingHunZhuoShangTrait {
             return;
         }
         let (status_type, stacks) = match skill.r#type.as_str() {
-            "ice" => (StatusType::Burn, Self::BURN_ON_ICE),
-            "fire" => (StatusType::Freeze, Self::FREEZE_ON_FIRE),
+            "ice" => (StatusType::Burn, damage_core::balance::Integer::LingHunZhuoShangTraitBurnOnIce.get(Self::BURN_ON_ICE)),
+            "fire" => (StatusType::Freeze, damage_core::balance::Integer::LingHunZhuoShangTraitFreezeOnFire.get(Self::FREEZE_ON_FIRE)),
             _ => return,
         };
         ctx.add_status(defender_idx, status_type, stacks);

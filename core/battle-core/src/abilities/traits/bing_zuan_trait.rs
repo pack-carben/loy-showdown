@@ -30,7 +30,7 @@ impl Trait for BingZuanTrait {
             .iter()
             .map(|s| s.energy_cost)
             .sum();
-        Self::POWER_BONUS_PER_COST * total_cost.max(0) as f64
+        damage_core::balance::Ratio::BingZuanTraitPowerBonusPerCost.get(Self::POWER_BONUS_PER_COST) * total_cost.max(0) as f64
     }
 }
 

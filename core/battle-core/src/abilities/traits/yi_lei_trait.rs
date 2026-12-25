@@ -25,7 +25,7 @@ impl Trait for YiLeiTrait {
             light_description: "翼系攻击技能原本效果".to_string(),
             dark_description: "能耗+1，攻击时吸血100%".to_string(),
             replaces_original_status_effect: false,
-            dark_cost_delta: 1,
+            dark_cost_delta: damage_core::balance::Integer::PvpYiLeiTraitGetGrantedSkillChoice1.get(1),
         })
     }
 
@@ -41,7 +41,7 @@ impl Trait for YiLeiTrait {
         if choice != SkillChoice::Dark || skill.r#type != "flying" || !skill.is_attack() {
             return;
         }
-        let heal = (result.actual_damage as f64 * Self::LIFE_STEAL_RATIO).floor() as i32;
+        let heal = (result.actual_damage as f64 * damage_core::balance::Ratio::YiLeiTraitLifeStealRatio.get(Self::LIFE_STEAL_RATIO)).floor() as i32;
         if heal <= 0 {
             return;
         }

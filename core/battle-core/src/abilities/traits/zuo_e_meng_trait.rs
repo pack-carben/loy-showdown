@@ -22,6 +22,6 @@ impl Trait for ZuoEMengTrait {
     ) {
         // 敌方新上场精灵扣除 3 能量
         let opponent_idx = ctx.opponent_index(my_side_idx);
-        ctx.lose_energy(opponent_idx, Self::LOSE_AMOUNT);
+        ctx.lose_energy(opponent_idx, damage_core::balance::Integer::ZuoEMengTraitLoseAmount.get(Self::LOSE_AMOUNT));
     }
 }

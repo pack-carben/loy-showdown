@@ -31,6 +31,6 @@ impl Trait for GaoNongShengWuJianTrait {
         if defender_defeated { return; }
 
         // 施加 3 层中毒
-        ctx.add_status(defender_idx, StatusType::Poison, Self::POISON_STACKS);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::GaoNongShengWuJianTraitPoisonStacks.get(Self::POISON_STACKS));
     }
 }

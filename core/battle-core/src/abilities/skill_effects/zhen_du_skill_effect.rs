@@ -31,7 +31,7 @@ impl SkillEffect for ZhenDuSkillEffect {
             .find(|s| s.r#type == StatusType::Poison)
             .map(|s| s.stacks)
             .unwrap_or(0);
-        40 * poison_stacks
+        damage_core::balance::Integer::ZhenDuSkillEffectGetCounterSuccessFixedPowerBonusAmount1.get(40) * poison_stacks
     }
 }
 

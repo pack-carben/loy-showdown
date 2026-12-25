@@ -30,6 +30,6 @@ impl Trait for ShengWuJianTrait {
         if _defender_defeated { return; }
 
         // 施加 2 层中毒
-        ctx.add_status(defender_idx, StatusType::Poison, Self::POISON_STACKS);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::ShengWuJianTraitPoisonStacks.get(Self::POISON_STACKS));
     }
 }

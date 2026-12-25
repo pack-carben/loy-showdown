@@ -29,7 +29,7 @@ impl Trait for HuaJianTrait {
 
         // 检查触发次数是否已用完
         let used = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0);
-        if used >= Self::MAX_TRIGGERS {
+        if used >= damage_core::balance::Integer::HuaJianTraitMaxTriggers.get(Self::MAX_TRIGGERS) {
             return false;
         }
 
@@ -67,12 +67,12 @@ impl Trait for HuaJianTrait {
         _attacker_idx: usize,
     ) {
         let used = ctx.get_trait_buff_stacks(defender_idx, Self::BUFF_KEY);
-        ctx.add_trait_buff(defender_idx, Self::BUFF_KEY, used + 1);
-        ctx.add_moe_stacks(defender_idx, 1);
+        ctx.add_trait_buff(defender_idx, Self::BUFF_KEY, used + damage_core::balance::Integer::PvpHuaJianTraitOnFatalDamageImmunized1.get(1));
+        ctx.add_moe_stacks(defender_idx, damage_core::balance::Integer::HuaJianTraitOnFatalDamageImmunizedAddMoeStacks1.get(1));
         ctx.add_log(format!(
             "  [化茧] 免疫致命伤害，获得1层萌化（{}/{}）",
-            used + 1,
-            Self::MAX_TRIGGERS
+            used + damage_core::balance::Integer::PvpHuaJianTraitOnFatalDamageImmunized1.get(1),
+            damage_core::balance::Integer::HuaJianTraitMaxTriggers.get(Self::MAX_TRIGGERS)
         ));
     }
 }

@@ -22,7 +22,7 @@ impl Trait for ZhuangDanTrait {
 
         // (trait condition)
         if pet.teammate_types.contains("bug") {
-            Self::ATTACK_BONUS_RATE
+            damage_core::balance::Ratio::ZhuangDanTraitAttackBonusRate.get(Self::ATTACK_BONUS_RATE)
         } else {
             0.0
         }

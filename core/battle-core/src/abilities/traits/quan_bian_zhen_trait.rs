@@ -28,7 +28,7 @@ impl Trait for QuanBianZhenTrait {
 
         // 攻击方技能系别 ∈ 防御方携带技能系别集合 → 按抵抗计算
         if carried_types.contains(skill.r#type.as_str()) {
-            Some(Self::RESIST_MODIFIER)
+            Some(damage_core::balance::Ratio::QuanBianZhenTraitResistModifier.get(Self::RESIST_MODIFIER))
         } else {
             None
         }

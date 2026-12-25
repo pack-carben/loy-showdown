@@ -32,6 +32,6 @@ impl Trait for ZiYouPiaoTrait {
             return skill.max_hits.unwrap_or(1).max(1);
         }
 
-        skill.max_hits.unwrap_or(1).max(1) + moe_stacks * Self::EXTRA_HITS_PER_MOE
+        skill.max_hits.unwrap_or(1).max(1) + moe_stacks * damage_core::balance::Integer::ZiYouPiaoTraitExtraHitsPerMoe.get(Self::EXTRA_HITS_PER_MOE)
     }
 }

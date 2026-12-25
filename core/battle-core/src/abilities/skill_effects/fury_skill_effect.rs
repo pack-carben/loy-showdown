@@ -6,9 +6,9 @@ use crate::models::battle_skill_spec::BattleSkillSpec;
 pub struct FurySkillEffect;
 impl SkillEffect for FurySkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "attack", 12);
-        ctx.apply_buff(attacker_idx, "magicAttack", 12);
-        ctx.apply_buff(attacker_idx, "defense", -4);
-        ctx.apply_buff(attacker_idx, "magicDefense", -4);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::FurySkillEffectApplyStatusEffectApplyBuff1.get(12));
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::FurySkillEffectApplyStatusEffectApplyBuff2.get(12));
+        ctx.apply_buff(attacker_idx, "defense", -damage_core::balance::Integer::FurySkillEffectApplyStatusEffectApplyBuff3.get(4));
+        ctx.apply_buff(attacker_idx, "magicDefense", -damage_core::balance::Integer::FurySkillEffectApplyStatusEffectApplyBuff4.get(4));
     }
 }

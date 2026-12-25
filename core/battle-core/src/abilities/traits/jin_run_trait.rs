@@ -19,6 +19,6 @@ impl Trait for JinRunTrait {
     ) {
         if skill.r#type != "water" { return; }
         let current = ctx.get_trait_buff_stacks(attacker_idx, "浸润");
-        ctx.add_trait_buff(attacker_idx, "浸润", current + 1);
+        ctx.add_trait_buff(attacker_idx, "浸润", current + damage_core::balance::Integer::PvpJinRunTraitOnAfterSkillDamage1.get(1));
     }
 }

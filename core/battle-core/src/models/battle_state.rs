@@ -1116,7 +1116,7 @@ impl BattleSide {
     ///
     /// `lives` 取 [`INITIAL_LIVES`]（默认 4，洛克王国 PVP 生命格），首发精灵为 `pets[0]`。
     pub fn new(team_spec: BattleTeamSpec, pets: Vec<PetBattleState>) -> Self {
-        Self::new_with_lives(team_spec, pets, Self::INITIAL_LIVES)
+        Self::new_with_lives(team_spec, pets, damage_core::balance::Integer::BattleStateInitialLives.get(Self::INITIAL_LIVES))
     }
 
     /// 由队伍规格与参战精灵构造一方，**显式指定初始命格**（2026-10-15 格式规则参数化）。

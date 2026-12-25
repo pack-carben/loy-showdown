@@ -27,8 +27,8 @@ impl Trait for BaoRanTrait {
     fn on_after_skill_damage(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _type_modifier: f64, _effective_cost: i32, _defender_defeated: bool, _actual_damage: i32) {
         if skill.r#type != "fire" { return; }
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS { return; }
-        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + 1);
+        if current >= damage_core::balance::Integer::BaoRanTraitMaxStacks.get(Self::MAX_STACKS) { return; }
+        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpBaoRanTraitOnAfterSkillDamage1.get(1));
     }
 
     /// 双攻加成通道（`attack`）：每层 +30%（永久累积）。
@@ -37,6 +37,6 @@ impl Trait for BaoRanTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0).max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::BaoRanTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

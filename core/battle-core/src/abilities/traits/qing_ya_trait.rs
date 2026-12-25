@@ -8,6 +8,6 @@ pub struct QingYaTrait;
 
 impl Trait for QingYaTrait {
     fn get_energy_cost_change_multiplier(&self, _state: &BattleState, _side_idx: usize) -> f64 {
-        2.0
+        damage_core::balance::Ratio::QingYaTraitGetEnergyCostChangeMultiplierFactor1.get(2.0)
     }
 }

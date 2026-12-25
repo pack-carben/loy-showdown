@@ -42,6 +42,6 @@ impl Trait for ChongQunGuWuTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ChongQunGuWuTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

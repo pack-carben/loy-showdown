@@ -25,7 +25,7 @@ impl Trait for KuoSanQinShiTrait {
         vec![RuleCapability::StatusConversion {
             from: "poison_mark".to_string(),
             to: "poison_status".to_string(),
-            ratio: Self::POISON_PER_MARK as f64,
+            ratio: damage_core::balance::Integer::KuoSanQinShiTraitPoisonPerMark.get(Self::POISON_PER_MARK) as f64,
         }]
     }
 
@@ -48,7 +48,7 @@ impl Trait for KuoSanQinShiTrait {
             return;
         }
         let mark_stacks = ctx.get_mark_stacks(defender_idx, MarkType::Poison);
-        let stacks = mark_stacks * Self::POISON_PER_MARK;
+        let stacks = mark_stacks * damage_core::balance::Integer::KuoSanQinShiTraitPoisonPerMark.get(Self::POISON_PER_MARK);
         if stacks <= 0 {
             return;
         }
@@ -60,7 +60,7 @@ impl Trait for KuoSanQinShiTrait {
                 "    [扩散侵蚀] 敌方获得中毒 {} 层（中毒印记 {} 层×{}）",
                 applied,
                 mark_stacks,
-                Self::POISON_PER_MARK
+                damage_core::balance::Integer::KuoSanQinShiTraitPoisonPerMark.get(Self::POISON_PER_MARK)
             ));
         }
     }

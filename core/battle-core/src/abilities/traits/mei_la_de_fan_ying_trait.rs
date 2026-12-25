@@ -28,7 +28,7 @@ impl Trait for MeiLaDeFanYingTrait {
                             source: Some("美拉德反应".to_string()),
                             from_trait: true,
                         },
-                        2,
+                        damage_core::balance::Integer::PvpMeiLaDeFanYingTraitOnSwitchOut1.get(2),
                     ),
                     (
                         BuffKey::Typed {
@@ -37,7 +37,7 @@ impl Trait for MeiLaDeFanYingTrait {
                             source: Some("美拉德反应".to_string()),
                             from_trait: true,
                         },
-                        2,
+                        damage_core::balance::Integer::PvpMeiLaDeFanYingTraitOnSwitchOut2.get(2),
                     ),
                 ]),
                 immune_statuses: [StatusType::Burn].into_iter().collect(),

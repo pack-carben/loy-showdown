@@ -29,7 +29,7 @@ impl SkillEffect for SanLianPoSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "attack", 3);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::SanLianPoSkillEffectApplyStatusEffectApplyBuff1.get(3));
     }
 }
 /// 电离爆破 — 2连击状态技能，每段敌方魔攻-20%+速度-20。
@@ -42,8 +42,8 @@ impl SkillEffect for DianLiBaoPoSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(def_idx, "magicAttack", -2);
-        ctx.apply_buff(def_idx, "speed", -2);
+        ctx.apply_buff(def_idx, "magicAttack", -damage_core::balance::Integer::DianLiBaoPoSkillEffectApplyStatusEffectApplyBuff1.get(2));
+        ctx.apply_buff(def_idx, "speed", -damage_core::balance::Integer::DianLiBaoPoSkillEffectApplyStatusEffectApplyBuff2.get(2));
     }
 }
 /// 冰捆缚 — 2连击状态技能，每段敌方全技能能耗+1（引擎按 hitCount 循环调用，2 段累计 +2）。
@@ -67,7 +67,7 @@ impl SkillEffect for BingKunFuSkillEffect {
         let def_idx = ctx.opponent_index(attacker_idx);
         // 累加"全技能能耗+1"标签（add_trait_buff 为绝对层数写入，先读后写）
         let current = ctx.get_trait_buff_stacks(def_idx, "costIncrease");
-        ctx.add_trait_buff(def_idx, "costIncrease", current + 1);
+        ctx.add_trait_buff(def_idx, "costIncrease", current + damage_core::balance::Integer::PvpBingKunFuSkillEffectApplyStatusEffect1.get(1));
     }
 }
 /// 星链 — 2连击状态技能，每段敌方获得 1 层星陨印记（2 段累计 2 层）。
@@ -85,7 +85,7 @@ impl SkillEffect for XingLianSkillEffect {
         _skill: &BattleSkillSpec,
     ) {
         let def_idx = ctx.opponent_index(attacker_idx);
-        ctx.add_mark(def_idx, MarkType::Meteor, 1);
+        ctx.add_mark(def_idx, MarkType::Meteor, damage_core::balance::Integer::XingLianSkillEffectApplyStatusEffectAddMark1.get(1));
     }
 }
 /// 花炮 — 2连击状态技能，每段自己魔攻+60%。
@@ -97,7 +97,7 @@ impl SkillEffect for HuaPaoSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.apply_buff(attacker_idx, "magicAttack", 6);
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::HuaPaoSkillEffectApplyStatusEffectApplyBuff1.get(6));
     }
 }
 /// 聚盐 — 2连击状态技能，每段自己回复8%生命+连击数永久+1。
@@ -109,7 +109,7 @@ impl SkillEffect for JuYanSkillEffect {
         attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) {
-        ctx.heal(attacker_idx, (ctx.get_max_hp(attacker_idx) as f64 * 0.08) as i32);
+        ctx.heal(attacker_idx, (ctx.get_max_hp(attacker_idx) as f64 * damage_core::balance::Ratio::JuYanSkillEffectApplyStatusEffectFactor1.get(0.08)) as i32);
     }
 }
 /// 埋伏 — 3连击，敌方本回合换人时本次连击数+3。
@@ -129,7 +129,7 @@ impl SkillEffect for MaiFuSkillEffect {
     ) -> i32 {
         let opponent_idx = state.opponent_index(attacker_idx);
         if state.switched_in_this_turn.contains(&opponent_idx) {
-            3
+            damage_core::balance::Integer::MaiFuSkillEffectGetConditionalHitCountDeltaAmount1.get(3)
         } else {
             0
         }
@@ -150,8 +150,8 @@ impl SkillEffect for SiYaoSkillEffect {
         _current_hit_count: i32,
     ) -> i32 {
         let pet = &state.sides[attacker_idx].current_pet();
-        if (pet.current_hp as f64) < pet.max_hp as f64 * 0.5 {
-            2
+        if (pet.current_hp as f64) < pet.max_hp as f64 * damage_core::balance::Ratio::SiYaoSkillEffectGetConditionalHitCountDeltaFactor1.get(0.5) {
+            damage_core::balance::Integer::SiYaoSkillEffectGetConditionalHitCountDeltaAmount1.get(2)
         } else {
             0
         }
@@ -173,7 +173,7 @@ impl SkillEffect for FanJiQuanSkillEffect {
         _current_hit_count: i32,
     ) -> i32 {
         match state.phase_context.current_skill_first_idx {
-            Some(first_idx) if first_idx != attacker_idx => 1,
+            Some(first_idx) if first_idx != attacker_idx => damage_core::balance::Integer::PvpFanJiQuanSkillEffectGetConditionalHitCountDelta1.get(1),
             _ => 0,
         }
     }
@@ -229,7 +229,7 @@ impl SkillEffect for ChuanGanQiSkillEffect {
             return 0;
         };
         if slot == 0 || slot == 2 {
-            1
+            damage_core::balance::Integer::PvpChuanGanQiSkillEffectGetConditionalHitCountDelta1.get(1)
         } else {
             0
         }
@@ -302,7 +302,7 @@ impl SkillEffect for JiFengCiSkillEffect {
         _current_hit_count: i32,
     ) -> i32 {
         if state.phase_context.current_skill_first_idx == Some(attacker_idx) {
-            2
+            damage_core::balance::Integer::JiFengCiSkillEffectGetConditionalHitCountDeltaAmount1.get(2)
         } else {
             0
         }
@@ -336,7 +336,7 @@ impl SkillEffect for SaJiaoSkillEffect {
             return;
         }
         // 1. 自己获得 1 层萌化（Dart addMoe 有门控，见上方差异标注）
-        ctx.add_moe_stacks(side_idx, 1);
+        ctx.add_moe_stacks(side_idx, damage_core::balance::Integer::SaJiaoSkillEffectOnAfterSkillUsedAddMoeStacks1.get(1));
         // 2. 威力永久+20（Dart permanentBuffs power +2 层，见上方差异标注）
         ctx.add_skill_power_delta(side_idx, &own_skill.name, 20);
     }
@@ -361,7 +361,7 @@ impl SkillEffect for DieShiSkillEffect {
         _countered_side: usize,
     ) {
         // 任意应对成功都触发，无需额外条件判断
-        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, 2);
+        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, damage_core::balance::Integer::DieShiSkillEffectOnAnyCounterSuccessAddSkillHitCountDelta1.get(2));
     }
 }
 /// 乘胜追击 — 1连击；每次使用后本技能连击数永久+1（累积，3 次 = +3）。
@@ -384,7 +384,7 @@ impl SkillEffect for ChengShengZhuiJiSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, 1);
+        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, damage_core::balance::Integer::ChengShengZhuiJiSkillEffectOnAfterSkillUsedAddSkillHitCountDelta1.get(1));
     }
 }
 /// 孢子爆散 — 1连击；每次使用后本技能连击数永久+2（累积，3 次 = +6）。
@@ -407,7 +407,7 @@ impl SkillEffect for BaoZiBaoSanSkillEffect {
         if used_skill.name != own_skill.name {
             return;
         }
-        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, 2);
+        ctx.add_skill_hit_count_delta(side_idx, &own_skill.name, damage_core::balance::Integer::BaoZiBaoSanSkillEffectOnAfterSkillUsedAddSkillHitCountDelta1.get(2));
     }
 }
 /// 连续毒针 — 2连击×1层中毒=2层。
@@ -421,7 +421,7 @@ impl SkillEffect for LianXuDuZhenSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Poison, 2);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::LianXuDuZhenSkillEffectApplyAfterDamageAddStatus1.get(2));
     }
 }
 /// 虫群过境 — 2连击；攻击造成伤害后，己方队伍获得 1 次"连击"奉献（队伍级，
@@ -448,7 +448,7 @@ impl SkillEffect for ChongQunGuoJingSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_devotion(attacker_idx, DevotionType::Combo, 1);
+        ctx.add_devotion(attacker_idx, DevotionType::Combo, damage_core::balance::Integer::ChongQunGuoJingSkillEffectApplyAfterDamageAddDevotion1.get(1));
     }
 }
 

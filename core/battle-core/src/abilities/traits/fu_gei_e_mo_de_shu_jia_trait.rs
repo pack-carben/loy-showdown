@@ -11,7 +11,7 @@ impl Trait for FuGeiEMoDeShuJiaTrait {
     /// 返回负值 = 额外损失（FaintHandler 公式：actualLoss = (1 - reduction).clamp(0, 999)）。
     /// 与"飓风"一致：无条件返回 -1，lives == 1（最后一命）时仍生效。
     fn get_life_loss_reduction_on_faint(&self, _state: &BattleState, _side_idx: usize) -> i32 {
-        -1
+        -damage_core::balance::Integer::PvpFuGeiEMoDeShuJiaTraitGetLifeLossReductionOnFaint1.get(1)
     }
 
     /// 击败敌方时敌方额外损失 1 点魔力（场景A）。
@@ -25,6 +25,6 @@ impl Trait for FuGeiEMoDeShuJiaTrait {
         _fainted_idx: usize,
         _source: DamageSource,
     ) -> i32 {
-        1
+        damage_core::balance::Integer::PvpFuGeiEMoDeShuJiaTraitGetOpponentLifeLossExtraOnFaint1.get(1)
     }
 }

@@ -26,7 +26,7 @@ impl Trait for MaoJingLingDeLiWuTrait {
             ctx.add_log(format!(
                 "    [猫精灵的礼物] 己方完整使用选择技能 {} 次 → 物攻 +{}%",
                 count,
-                (Self::ATTACK_BONUS_PER_USE * count as f64 * 100.0) as i32
+                (damage_core::balance::Ratio::MaoJingLingDeLiWuTraitAttackBonusPerUse.get(Self::ATTACK_BONUS_PER_USE) * count as f64 * 100.0) as i32
             ));
         }
     }
@@ -42,7 +42,7 @@ impl Trait for MaoJingLingDeLiWuTrait {
             return 0.0;
         }
         let count = pet.trait_buffs.get(Self::KEY).copied().unwrap_or(0);
-        Self::ATTACK_BONUS_PER_USE * count.max(0) as f64
+        damage_core::balance::Ratio::MaoJingLingDeLiWuTraitAttackBonusPerUse.get(Self::ATTACK_BONUS_PER_USE) * count.max(0) as f64
     }
 }
 

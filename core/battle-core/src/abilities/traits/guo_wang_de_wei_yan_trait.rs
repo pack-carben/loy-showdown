@@ -20,7 +20,7 @@ impl Trait for GuoWangDeWeiYanTrait {
         _side_idx: usize,
         skill: &BattleSkillSpec,
     ) -> f64 {
-        if skill.energy_cost != 1 { return 0.0; }
-        Self::POWER_BONUS
+        if skill.energy_cost != damage_core::balance::Integer::PvpGuoWangDeWeiYanTraitGetPowerModifier1.get(1) { return 0.0; }
+        damage_core::balance::Ratio::GuoWangDeWeiYanTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

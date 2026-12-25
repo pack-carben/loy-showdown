@@ -32,7 +32,7 @@ impl Trait for ShengHuoQiShiTrait {
         // 翻倍标记存在且当前技能为攻击技能时返回 +100%（×2）
         let pet = state.sides[side_idx].current_pet();
         if pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0) > 0 && skill.is_attack() {
-            1.0
+            damage_core::balance::Ratio::PvpShengHuoQiShiTraitGetPowerModifier1.get(1.0)
         } else {
             0.0
         }

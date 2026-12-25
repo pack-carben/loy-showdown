@@ -35,7 +35,7 @@ impl Trait for DeCunJinChiTrait {
         if state.weather != Weather::Rain {
             return 0.0;
         }
-        Self::RAIN_ATTACK_BONUS
+        damage_core::balance::Ratio::DeCunJinChiTraitRainAttackBonus.get(Self::RAIN_ATTACK_BONUS)
     }
 }
 

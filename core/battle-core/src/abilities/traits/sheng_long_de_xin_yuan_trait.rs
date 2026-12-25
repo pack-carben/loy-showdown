@@ -50,14 +50,14 @@ impl ShengLongDeXinYuanTrait {
         let name = holder.spec.name.clone();
         let before = holder.battle_level();
         let pet = state.sides[side_idx].current_pet_mut();
-        pet.level_override = Some(before + Self::LEVEL_PER_COUNT * count);
+        pet.level_override = Some(before + damage_core::balance::Integer::ShengLongDeXinYuanTraitLevelPerCount.get(Self::LEVEL_PER_COUNT) * count);
         state.cost3_skill_use_count[side_idx] = 0;
         state.add_log(format!(
             "  [{}] {} 入场：消耗 {} 次 3 耗技能计数，等级 {before} → {}",
             Self::TRAIT_NAME,
             name,
             count,
-            before + Self::LEVEL_PER_COUNT * count
+            before + damage_core::balance::Integer::ShengLongDeXinYuanTraitLevelPerCount.get(Self::LEVEL_PER_COUNT) * count
         ));
     }
 }
@@ -72,10 +72,10 @@ impl Trait for ShengLongDeXinYuanTrait {
         _effective_cost: i32,
     ) -> f64 {
         let pet = state.sides[defender_idx].current_pet();
-        if pet.battle_level() < Self::FRAGILE_LEVEL_THRESHOLD {
-            Self::FRAGILE_MULTIPLIER
+        if pet.battle_level() < damage_core::balance::Integer::ShengLongDeXinYuanTraitFragileLevelThreshold.get(Self::FRAGILE_LEVEL_THRESHOLD) {
+            damage_core::balance::Ratio::ShengLongDeXinYuanTraitFragileMultiplier.get(Self::FRAGILE_MULTIPLIER)
         } else {
-            1.0
+            damage_core::balance::Ratio::PvpShengLongDeXinYuanTraitGetIncomingDamageModifier1.get(1.0)
         }
     }
 }

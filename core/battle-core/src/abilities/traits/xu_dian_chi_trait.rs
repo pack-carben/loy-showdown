@@ -67,6 +67,6 @@ impl Trait for XuDianChiTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::XuDianChiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

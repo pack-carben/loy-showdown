@@ -34,7 +34,7 @@ impl Trait for BingXueHunPoTrait {
             .filter(|pet| !pet.fainted)
             .map(|pet| pet.status_stacks(StatusType::Freeze))
             .sum();
-        PER_FREEZE_STACK_RATE * total_freeze_stacks as f64
+        damage_core::balance::Ratio::BingXueHunPoTraitPerFreezeStackRate.get(PER_FREEZE_STACK_RATE) * total_freeze_stacks as f64
     }
 }
 

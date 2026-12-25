@@ -18,9 +18,9 @@ impl XuJiaBaoXiangTrait {
 impl Trait for XuJiaBaoXiangTrait {
     fn on_faint(&self, ctx: &mut dyn EffectContext, side_idx: usize, _fainted_pet: &PetBattleState) {
         let opponent = ctx.opponent_index(side_idx);
-        ctx.apply_buff(opponent, "attack", Self::STACKS_PER_TRIGGER);
-        ctx.apply_buff(opponent, "magicAttack", Self::STACKS_PER_TRIGGER);
-        ctx.apply_buff(opponent, "defense", Self::STACKS_PER_TRIGGER);
-        ctx.apply_buff(opponent, "magicDefense", Self::STACKS_PER_TRIGGER);
+        ctx.apply_buff(opponent, "attack", damage_core::balance::Integer::XuJiaBaoXiangTraitStacksPerTrigger.get(Self::STACKS_PER_TRIGGER));
+        ctx.apply_buff(opponent, "magicAttack", damage_core::balance::Integer::XuJiaBaoXiangTraitStacksPerTrigger.get(Self::STACKS_PER_TRIGGER));
+        ctx.apply_buff(opponent, "defense", damage_core::balance::Integer::XuJiaBaoXiangTraitStacksPerTrigger.get(Self::STACKS_PER_TRIGGER));
+        ctx.apply_buff(opponent, "magicDefense", damage_core::balance::Integer::XuJiaBaoXiangTraitStacksPerTrigger.get(Self::STACKS_PER_TRIGGER));
     }
 }

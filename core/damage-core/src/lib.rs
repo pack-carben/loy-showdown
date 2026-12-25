@@ -28,3 +28,4 @@ pub use shell_inference::{
 pub use shell_panel::{hp_form_of_kind, ShellForm};
 pub use element_type::ElementType;
 pub use type_chart::TypeChart;
+pub mod balance;

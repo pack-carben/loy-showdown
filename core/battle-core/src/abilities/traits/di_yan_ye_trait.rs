@@ -27,7 +27,7 @@ impl Trait for DiYanYeTrait {
         if ctx.get_weather() != Weather::Rain || skill.r#type != "water" || !skill.is_attack() {
             return;
         }
-        let heal = (actual_damage as f64 * Self::LIFE_STEAL_RATIO).floor() as i32;
+        let heal = (actual_damage as f64 * damage_core::balance::Ratio::DiYanYeTraitLifeStealRatio.get(Self::LIFE_STEAL_RATIO)).floor() as i32;
         if heal <= 0 {
             return;
         }

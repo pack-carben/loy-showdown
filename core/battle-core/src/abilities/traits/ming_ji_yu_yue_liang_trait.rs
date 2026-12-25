@@ -51,7 +51,7 @@ impl Trait for MingJiYuYueLiangTrait {
         // 2. 每次攻击后自损 5% 生命
         let max_hp = ctx.get_max_hp(attacker_idx);
         if max_hp > 0 {
-            let loss = ((max_hp as f64) * Self::SELF_DAMAGE_RATIO).floor() as i32;
+            let loss = ((max_hp as f64) * damage_core::balance::Ratio::MingJiYuYueLiangTraitSelfDamageRatio.get(Self::SELF_DAMAGE_RATIO)).floor() as i32;
             if loss > 0 {
                 ctx.damage_current_pet(attacker_idx, loss);
                 if let Some(name) = ctx.get_pet_name(attacker_idx, attacker_idx) {

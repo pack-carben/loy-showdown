@@ -16,8 +16,8 @@ impl Trait for DiMaiKuiZengTrait {
     fn on_leader_transform(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         // 首领化瞬间回复 10 能量（上限 energy_cap）
         let before = ctx.get_energy(side_idx);
-        let target = before + 10;
-        let energy_cap = 10;
+        let target = before + damage_core::balance::Integer::PvpDiMaiKuiZengTraitOnLeaderTransform1.get(10);
+        let energy_cap = damage_core::balance::Integer::EnergyCapacity.get(10);
         let clamped = target.min(energy_cap);
         let gained = clamped - before;
         if gained > 0 {

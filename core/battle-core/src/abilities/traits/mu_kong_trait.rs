@@ -26,6 +26,6 @@ impl Trait for MuKongTrait {
         if skill.r#type == "light" {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::MuKongTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

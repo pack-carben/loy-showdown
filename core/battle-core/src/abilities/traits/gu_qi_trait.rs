@@ -30,16 +30,16 @@ impl Trait for GuQiTrait {
         _actual_damage: i32,
     ) {
         // 仅实际能耗 == 3 时触发
-        if effective_cost != 3 {
+        if effective_cost != damage_core::balance::Integer::GuQiTraitOnAfterSkillDamageAmount1.get(3) {
             return;
         }
 
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
-        if current >= Self::MAX_STACKS {
+        if current >= damage_core::balance::Integer::GuQiTraitMaxStacks.get(Self::MAX_STACKS) {
             return;
         }
 
-        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + 1);
+        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpGuQiTraitOnAfterSkillDamage1.get(1));
     }
 
     /// 攻防通道（`attack` 双攻 / `defense` 双防）：每层 +20%。
@@ -53,6 +53,6 @@ impl Trait for GuQiTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::GuQiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

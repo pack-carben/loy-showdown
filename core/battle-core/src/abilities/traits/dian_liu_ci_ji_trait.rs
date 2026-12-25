@@ -26,7 +26,7 @@ impl Trait for DianLiuCiJiTrait {
         skill: &BattleSkillSpec,
     ) -> i32 {
         if state.phase_context.burst_active_side == Some(side_idx) && skill.is_attack() {
-            Self::BURST_POWER_BONUS
+            damage_core::balance::Integer::DianLiuCiJiTraitBurstPowerBonus.get(Self::BURST_POWER_BONUS)
         } else {
             0
         }

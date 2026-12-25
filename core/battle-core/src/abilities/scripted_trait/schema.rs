@@ -36,7 +36,7 @@ pub struct TraitConfig {
 }
 
 fn default_energy() -> i32 {
-    10
+    damage_core::balance::Integer::EnergyInitial.get(10)
 }
 
 /// 触发配置。

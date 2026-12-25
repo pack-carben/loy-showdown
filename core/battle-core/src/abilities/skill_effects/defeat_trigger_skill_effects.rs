@@ -38,7 +38,7 @@ impl SkillEffect for TunShiSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.gain_energy(attacker_idx, 6);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::TunShiSkillEffectApplyOnDefeatEnemyGainEnergy1.get(6));
     }
 }
 /// 坍缩 — 击败敌方自己魔攻+70%。
@@ -52,7 +52,7 @@ impl SkillEffect for TanSuoSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.apply_buff(attacker_idx, "magicAttack", 7);
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::TanSuoSkillEffectApplyOnDefeatEnemyApplyBuff1.get(7));
     }
 }
 
@@ -106,7 +106,7 @@ impl SkillEffect for LiuXingHuoYuSkillEffect {
         skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_skill_power_delta(attacker_idx, &skill.name, 85);
+        ctx.add_skill_power_delta(attacker_idx, &skill.name, damage_core::balance::Integer::LiuXingHuoYuSkillEffectApplyOnDefeatEnemyAddSkillPowerDelta1.get(85));
     }
 }
 
@@ -129,7 +129,7 @@ impl SkillEffect for ChenHuoDaJieSkillEffect {
         skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_skill_hit_count_delta(attacker_idx, &skill.name, 2);
+        ctx.add_skill_hit_count_delta(attacker_idx, &skill.name, damage_core::balance::Integer::ChenHuoDaJieSkillEffectApplyOnDefeatEnemyAddSkillHitCountDelta1.get(2));
     }
 }
 

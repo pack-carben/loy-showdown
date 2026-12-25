@@ -569,7 +569,7 @@ fn build_state(
                 // PF-002：特性注入（confId → form_traits 生成表；缺失 = None，不猜）。
                 trait_name: pet_seed.trait_name.clone(),
                 trait_uid: pet_seed.trait_uid.clone(),
-                level: pet_seed.level.unwrap_or(60),
+                level: pet_seed.level.unwrap_or(damage_core::balance::Integer::PvpLevel.get(60)),
                 skills: pet_skills,
                 ..Default::default()
             };

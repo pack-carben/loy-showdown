@@ -24,7 +24,7 @@ impl Trait for HuanTianDingGuTrait {
         _state: &BattleState,
         _side_idx: usize,
     ) -> Option<i32> {
-        Some(Self::METEOR_STACKS)
+        Some(damage_core::balance::Integer::HuanTianDingGuTraitMeteorStacks.get(Self::METEOR_STACKS))
     }
 }
 

@@ -23,7 +23,7 @@ impl Trait for JiYinBianJiTrait {
         _side_idx: usize,
         skill: &BattleSkillSpec,
     ) -> i32 {
-        if state.turn <= 1 {
+        if state.turn <= damage_core::balance::Integer::GeneEditFirstTurnLimit.get(1) {
             return 0;
         }
         state.last_turn_used_skill_energy_cost_sum - skill.energy_cost
@@ -35,7 +35,7 @@ impl Trait for JiYinBianJiTrait {
         _side_idx: usize,
         _pet: &PetBattleState,
     ) -> Option<String> {
-        if state.turn > 1 {
+        if state.turn > damage_core::balance::Integer::GeneEditFirstTurnLimit.get(1) {
             Some(format!(
                 "能耗={}（上回合双方能耗之和）",
                 state.last_turn_used_skill_energy_cost_sum

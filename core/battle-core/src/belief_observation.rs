@@ -175,7 +175,7 @@ fn observe_damage_candidates_impl(
     let direction = v.get("direction").and_then(|x| x.as_str()).unwrap_or("");
     let skill_name = v.get("skill_name").and_then(|x| x.as_str()).unwrap_or("");
     let observed = v.get("observed_damage").and_then(|x| x.as_i64()).unwrap_or(0) as i32;
-    let hit_count = v.get("hit_count").and_then(|x| x.as_i64()).unwrap_or(1).clamp(1, 999) as i32;
+    let hit_count = v.get("hit_count").and_then(|x| x.as_i64()).unwrap_or(1).clamp(1, damage_core::balance::Integer::HitsLimit.get(999) as i64) as i32;
     if !matches!(direction, "attacker" | "defender") {
         return Err(format!("unknown direction: {direction}"));
     }
@@ -287,7 +287,7 @@ fn observe_damage_candidates_impl(
     let (def_stats, def_dmg_mult) =
         defender.effective_damage_base(&|s: &str| cond(defender_side_idx, s));
     let same_type = if attacker.spec.types.iter().any(|t| t == &skill.r#type) {
-        1.25
+        damage_core::balance::Ratio::FormulaStab.get(1.25)
     } else {
         1.0
     };
@@ -351,7 +351,7 @@ fn observe_damage_candidates_impl(
         }
     };
     let rank_modifier = {
-        let rate = 0.1 * f64::from(enemy_stage);
+        let rate = damage_core::balance::Ratio::PvpPetBattleStateEffectiveStatParts2.get(0.1) * f64::from(enemy_stage);
         if direction == "attacker" {
             damage_core::calculate_attack_defense_rank_modifier(
                 rate.max(0.0) + cond_rate,
@@ -391,7 +391,7 @@ fn observe_damage_candidates_impl(
     let mut fixed_power_bonus: i32 = 0;
     let mut power_percent_delta: f64 = 0.0;
     if matches!(state.weather, Weather::Rain) && skill.r#type == "water" {
-        power_percent_delta += 0.75;
+        power_percent_delta += damage_core::balance::Ratio::WeatherRainWaterPowerBonus.get(0.75);
     }
     power_percent_delta += attacker.buff_power_percent_delta(&skill);
     if let Some(effect) = engine.skill_effect_registry.resolve(&skill.name) {

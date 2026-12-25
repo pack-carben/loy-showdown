@@ -40,10 +40,10 @@ impl Trait for BuSiNiaoTrait {
         // 标记已使用（每场战斗1次）
         ctx.add_trait_buff(defender_idx, USED_KEY, 1);
         // 敌方获得 15 层灼烧
-        ctx.add_status(attacker_idx, StatusType::Burn, BURN_STACKS);
+        ctx.add_status(attacker_idx, StatusType::Burn, damage_core::balance::Integer::BuSiNiaoTraitBurnStacks.get(BURN_STACKS));
         ctx.add_log(format!(
             "  [不死鸟] 保留1血，敌方获得{}层灼烧",
-            BURN_STACKS
+            damage_core::balance::Integer::BuSiNiaoTraitBurnStacks.get(BURN_STACKS)
         ));
     }
 }
@@ -123,7 +123,7 @@ mod tests {
             .iter()
             .find(|s| s.r#type == StatusType::Burn)
             .expect("攻击方应获得灼烧");
-        assert_eq!(burn.stacks, BURN_STACKS);
+        assert_eq!(burn.stacks, damage_core::balance::Integer::BuSiNiaoTraitBurnStacks.get(BURN_STACKS));
     }
 
     /// 标记已消耗后：不再保留1血。

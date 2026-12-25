@@ -46,13 +46,13 @@ impl Trait for JiaHuoTrait {
 
         // 纯整数运算：lostHp * 4 / maxHp → floor → 完整 25% 区间数
         let lost_hp = max_hp - current_hp;
-        let num_intervals = (lost_hp * 4) / max_hp;
+        let num_intervals = (lost_hp * damage_core::balance::Integer::JiaHuoTraitGetHitCountAmount1.get(4)) / max_hp;
 
         if num_intervals <= 0 {
             return base_hit_count;
         }
 
-        base_hit_count + num_intervals * Self::EXTRA_HITS_PER_INTERVAL
+        base_hit_count + num_intervals * damage_core::balance::Integer::JiaHuoTraitExtraHitsPerInterval.get(Self::EXTRA_HITS_PER_INTERVAL)
     }
 }
 

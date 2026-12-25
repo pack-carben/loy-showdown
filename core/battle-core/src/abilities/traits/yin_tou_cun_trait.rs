@@ -58,12 +58,12 @@ impl Trait for YinTouCunTrait {
             return;
         }
         let stacks = (ctx.get_trait_buff_stacks(side_idx, Self::BUFF_KEY) + consumed)
-            .min(Self::MAX_STACKS);
+            .min(damage_core::balance::Integer::YinTouCunTraitMaxStacks.get(Self::MAX_STACKS));
         ctx.add_trait_buff(side_idx, Self::BUFF_KEY, stacks);
         ctx.add_log(format!(
             "  [银头寸] 本回合消耗{consumed}点能量 → 魔攻+{}%（累计+{}%）",
-            consumed * 10,
-            stacks * 10
+            consumed * damage_core::balance::Integer::InvestmentPerStack.get(10),
+            stacks * damage_core::balance::Integer::InvestmentPerStack.get(10)
         ));
     }
 
@@ -73,7 +73,7 @@ impl Trait for YinTouCunTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0).max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::YinTouCunTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 
     fn get_passive_bonus_label(
@@ -86,7 +86,7 @@ impl Trait for YinTouCunTrait {
         if stacks <= 0 {
             return None;
         }
-        Some(format!("魔攻+{}%（耗能×{stacks}）", stacks * 10))
+        Some(format!("魔攻+{}%（耗能×{stacks}）", stacks * damage_core::balance::Integer::InvestmentPerStack.get(10)))
     }
 }
 

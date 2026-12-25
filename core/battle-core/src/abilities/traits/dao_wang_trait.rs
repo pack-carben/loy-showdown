@@ -20,7 +20,7 @@ impl Trait for DaoWangTrait {
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::StatScaling {
             resource: "any_fainted".to_string(),
-            per_stack: Self::PER_FAINTED_BONUS_RATE,
+            per_stack: damage_core::balance::Ratio::DaoWangTraitPerFaintedBonusRate.get(Self::PER_FAINTED_BONUS_RATE),
             channels: vec!["attack".to_string()],
             at_start: "late_game".to_string(),
         }]
@@ -41,7 +41,7 @@ impl Trait for DaoWangTrait {
             .iter()
             .map(|side| side.pets.iter().filter(|p| p.fainted).count())
             .sum::<usize>();
-        Self::PER_FAINTED_BONUS_RATE * fainted_count as f64
+        damage_core::balance::Ratio::DaoWangTraitPerFaintedBonusRate.get(Self::PER_FAINTED_BONUS_RATE) * fainted_count as f64
     }
 }
 

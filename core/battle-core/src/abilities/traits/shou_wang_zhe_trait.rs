@@ -15,7 +15,7 @@ impl Trait for ShouWangZheTrait {
         if ctx.get_current_hp(opponent_idx) <= 0 {
             return;
         }
-        ctx.add_moe_stacks(opponent_idx, 1);
+        ctx.add_moe_stacks(opponent_idx, damage_core::balance::Integer::ShouWangZheTraitOnCounterSuccessAddMoeStacks1.get(1));
         ctx.add_log("    [守望者] 防御应对成功，敌方获得 1 层萌化".to_string());
     }
 }

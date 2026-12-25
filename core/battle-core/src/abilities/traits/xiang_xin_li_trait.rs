@@ -29,7 +29,7 @@ impl Trait for XiangXinLiTrait {
         for (pos, &slot_spec_idx) in slot_order.iter().enumerate() {
             if slot_spec_idx as usize == spec_idx {
                 if pos == 0 || pos == 1 {
-                    return 30;
+                    return damage_core::balance::Integer::XiangXinLiTraitGetFixedPowerModifierAmount1.get(30);
                 }
                 return 0;
             }

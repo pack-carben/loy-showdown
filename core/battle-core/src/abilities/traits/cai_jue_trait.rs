@@ -50,19 +50,19 @@ impl Trait for CaiJueTrait {
         let current = ctx.get_trait_buff_stacks(attacker_idx, "裁决");
         if current > 0 {
             let limit = super::zui_hao_de_huo_ban_trait::ZuiHaoDeHuoBanTrait::MAX_STACKS;
-            ctx.add_trait_buff(attacker_idx, "裁决", (current + 1).min(limit));
-            ctx.gain_energy(attacker_idx, 2);
+            ctx.add_trait_buff(attacker_idx, "裁决", (current + damage_core::balance::Integer::PvpCaiJueTraitOnAfterSkillDamage1.get(1)).min(limit));
+            ctx.gain_energy(attacker_idx, damage_core::balance::Integer::CaiJueTraitOnAfterSkillDamageGainEnergy1.get(2));
             return;
         }
         ctx.add_trait_buff(attacker_idx, "裁决", 1);
-        ctx.gain_energy(attacker_idx, 2);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::CaiJueTraitOnAfterSkillDamageGainEnergy1.get(2));
     }
 
     fn get_conditional_stat_bonus_with_state(&self, state: &BattleState, side_idx: usize, _pet: &PetBattleState, stat: &str) -> f64 {
         if stat != "attack" && stat != "defense" && stat != "speed" { return 0.0; }
         let stacks = state.sides[side_idx].current_pet().trait_buffs.get("裁决").copied().unwrap_or(0);
         if stacks <= 0 { return 0.0; }
-        stacks as f64 * 0.20
+        stacks as f64 * damage_core::balance::Ratio::CaiJueTraitGetConditionalStatBonusWithStateFactor1.get(0.20)
     }
 
     fn get_passive_bonus_label(&self, state: &BattleState, side_idx: usize, _pet: &PetBattleState) -> Option<String> {

@@ -114,30 +114,30 @@ pub fn stat_bonus(stage: u8, roll: i32, stat: &str) -> f64 {
     match (stage, roll) {
         // 一阶 2/3 点 与 二阶 12/13 点同义（物攻/魔攻 +50%，场上所有精灵）
         (STAGE1, 2) | (STAGE2, 12) => match stat {
-            "physicalAttack" => 0.5,
+            "physicalAttack" => damage_core::balance::Ratio::PvpDiceEffectStatBonus1.get(0.5),
             _ => 0.0,
         },
         (STAGE1, 3) | (STAGE2, 13) => match stat {
-            "magicAttack" => 0.5,
+            "magicAttack" => damage_core::balance::Ratio::PvpDiceEffectStatBonus2.get(0.5),
             _ => 0.0,
         },
         // 一阶 4/5 点 与 二阶 14/15 点同义（物防/魔防 -80%）
         (STAGE1, 4) | (STAGE2, 14) => match stat {
-            "physicalDefense" => -0.8,
+            "physicalDefense" => -damage_core::balance::Ratio::PvpDiceEffectStatBonus3.get(0.8),
             _ => 0.0,
         },
         (STAGE1, 5) | (STAGE2, 15) => match stat {
-            "magicDefense" => -0.8,
+            "magicDefense" => -damage_core::balance::Ratio::PvpDiceEffectStatBonus4.get(0.8),
             _ => 0.0,
         },
         // 二阶 9 点：双攻-50%（'attack' 通道同时进物攻/魔攻乘区）
         (STAGE2, 9) => match stat {
-            "attack" => -0.5,
+            "attack" => -damage_core::balance::Ratio::PvpDiceEffectStatBonus5.get(0.5),
             _ => 0.0,
         },
         // 二阶 18 点：双防+50%（'defense' 通道）
         (STAGE2, 18) => match stat {
-            "defense" => 0.5,
+            "defense" => damage_core::balance::Ratio::PvpDiceEffectStatBonus6.get(0.5),
             _ => 0.0,
         },
         _ => 0.0,
@@ -148,7 +148,7 @@ pub fn stat_bonus(stage: u8, roll: i32, stat: &str) -> f64 {
 /// 固定值语义，图 1 六点/图 2 十六点原文均为「速度+50」非「+50%」）。
 pub fn speed_flat(stage: u8, roll: i32) -> i64 {
     match (stage, roll) {
-        (STAGE1, 6) | (STAGE2, 16) => 50,
+        (STAGE1, 6) | (STAGE2, 16) => damage_core::balance::Integer::PvpDiceEffectSpeedFlat1.get(50) as i64,
         _ => 0,
     }
 }
@@ -156,7 +156,7 @@ pub fn speed_flat(stage: u8, roll: i32) -> i64 {
 /// 技能固定威力增量（+20，二阶 2 点「普通」）。
 pub fn power_flat(stage: u8, roll: i32) -> i32 {
     match (stage, roll) {
-        (STAGE2, 2) => 20,
+        (STAGE2, 2) => damage_core::balance::Integer::PvpDiceEffectPowerFlat1.get(20),
         _ => 0,
     }
 }
@@ -164,7 +164,7 @@ pub fn power_flat(stage: u8, roll: i32) -> i32 {
 /// 技能能耗增量（-1，二阶 4 点「水」）。
 pub fn cost_delta(stage: u8, roll: i32) -> i32 {
     match (stage, roll) {
-        (STAGE2, 4) => -1,
+        (STAGE2, 4) => -damage_core::balance::Integer::DiceWaterDiscount.get(1),
         _ => 0,
     }
 }
@@ -172,8 +172,8 @@ pub fn cost_delta(stage: u8, roll: i32) -> i32 {
 /// 连击段数增量（±2，二阶 5/8 点；仅连击技能消费，与 hitCount trait_buff 同门槛）。
 pub fn hit_delta(stage: u8, roll: i32) -> i32 {
     match (stage, roll) {
-        (STAGE2, 5) => -2,
-        (STAGE2, 8) => 2,
+        (STAGE2, 5) => -damage_core::balance::Integer::PvpDiceEffectHitDelta1.get(2),
+        (STAGE2, 8) => damage_core::balance::Integer::PvpDiceEffectHitDelta2.get(2),
         _ => 0,
     }
 }
@@ -181,7 +181,7 @@ pub fn hit_delta(stage: u8, roll: i32) -> i32 {
 /// 吸血率增量（+0.5，二阶 17 点「恶」）。
 pub fn life_steal(stage: u8, roll: i32) -> f64 {
     match (stage, roll) {
-        (STAGE2, 17) => 0.5,
+        (STAGE2, 17) => damage_core::balance::Ratio::PvpDiceEffectLifeSteal1.get(0.5),
         _ => 0.0,
     }
 }

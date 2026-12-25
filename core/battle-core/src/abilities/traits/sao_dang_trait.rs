@@ -19,7 +19,7 @@ impl SaoDangTrait {
 
     fn bump(ctx: &mut dyn EffectContext, side_idx: usize, pet_idx: usize) {
         let current = ctx.get_trait_buff_stacks_by_pet_idx(side_idx, pet_idx, Self::KEY);
-        ctx.set_trait_buff_by_pet_idx(side_idx, pet_idx, Self::KEY, current + 1);
+        ctx.set_trait_buff_by_pet_idx(side_idx, pet_idx, Self::KEY, current + damage_core::balance::Integer::PvpSaoDangTraitBump1.get(1));
     }
 }
 
@@ -56,8 +56,8 @@ impl Trait for SaoDangTrait {
     ) -> f64 {
         let count = pet.trait_buffs.get(Self::KEY).copied().unwrap_or(0).max(0);
         match stat {
-            "magicAttack" => Self::MAGIC_ATTACK_PER_STACK * count as f64,
-            "magicDefense" => Self::MAGIC_DEFENSE_PER_STACK * count as f64,
+            "magicAttack" => damage_core::balance::Ratio::SaoDangTraitMagicAttackPerStack.get(Self::MAGIC_ATTACK_PER_STACK) * count as f64,
+            "magicDefense" => damage_core::balance::Ratio::SaoDangTraitMagicDefensePerStack.get(Self::MAGIC_DEFENSE_PER_STACK) * count as f64,
             _ => 0.0,
         }
     }

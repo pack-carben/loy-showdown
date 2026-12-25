@@ -27,7 +27,7 @@ impl Trait for SouGuaTrait {
         _skill: &BattleSkillSpec,
     ) {
         let stacks = ctx.get_sao_gua_stacks(my_side_idx, my_pet_idx);
-        ctx.set_sao_gua_stacks(my_side_idx, my_pet_idx, stacks + 1);
+        ctx.set_sao_gua_stacks(my_side_idx, my_pet_idx, stacks + damage_core::balance::Integer::PvpSouGuaTraitOnOpponentSkillUsedFromBench1.get(1));
     }
 
     /// 入场魔攻加成：`magicAttack` 通道，0.20 × sao_gua_stacks（换人不消除，
@@ -36,6 +36,6 @@ impl Trait for SouGuaTrait {
         if stat != "magicAttack" {
             return 0.0;
         }
-        pet.sao_gua_stacks.max(0) as f64 * Self::BONUS_PER_STACK
+        pet.sao_gua_stacks.max(0) as f64 * damage_core::balance::Ratio::SouGuaTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

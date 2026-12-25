@@ -17,7 +17,7 @@ impl DiMaiTrait {
 
 impl Trait for DiMaiTrait {
     fn initial_energy(&self) -> i32 {
-        Self::INITIAL_ENERGY
+        damage_core::balance::Integer::DiMaiTraitInitialEnergy.get(Self::INITIAL_ENERGY)
     }
 
     fn on_after_skill_damage(&self, ctx: &mut dyn EffectContext,

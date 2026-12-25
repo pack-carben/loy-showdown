@@ -12,7 +12,7 @@ impl Trait for ChongQunTuXiTrait {
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::TeamTypeScaling {
             element: "bug".to_string(),
-            per_ally: 0.15,
+            per_ally: damage_core::balance::Ratio::SwarmAllyBonus.get(0.15),
             channels: vec!["attack".to_string()],
         }]
     }

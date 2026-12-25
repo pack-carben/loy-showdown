@@ -18,7 +18,7 @@ impl Trait for GongMingTrait {
         skill: &BattleSkillSpec,
     ) -> i32 {
         if skill.name == Self::SKILL_NAME {
-            Self::POWER_BONUS
+            damage_core::balance::Integer::GongMingTraitPowerBonus.get(Self::POWER_BONUS)
         } else {
             0
         }

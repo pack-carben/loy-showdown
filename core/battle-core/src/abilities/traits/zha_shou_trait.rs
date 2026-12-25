@@ -23,7 +23,7 @@ impl Trait for ZhaShouTrait {
         if damage <= 0 || state.sides[attacker_idx].current_pet().fainted {
             return;
         }
-        state.sides[attacker_idx].add_mark(MarkType::Thorn, 1);
+        state.sides[attacker_idx].add_mark(MarkType::Thorn, damage_core::balance::Integer::ZhaShouTraitOnAfterTakingDamageMutAddMark1.get(1));
         state.add_log("    [扎手] 敌方获得 1 层棘刺印记".to_string());
     }
 }

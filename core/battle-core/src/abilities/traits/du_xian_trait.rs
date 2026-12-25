@@ -24,7 +24,7 @@ impl Trait for DuXianTrait {
         _actual_damage: i32,
     ) {
         // 仅能耗 <= 1 的技能触发
-        if skill.energy_cost > 1 {
+        if skill.energy_cost > damage_core::balance::Integer::PvpDuXianTraitOnAfterSkillDamage1.get(1) {
             return;
         }
 
@@ -33,6 +33,6 @@ impl Trait for DuXianTrait {
             return;
         }
 
-        ctx.add_status(defender_idx, StatusType::Poison, Self::POISON_STACKS);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::DuXianTraitPoisonStacks.get(Self::POISON_STACKS));
     }
 }

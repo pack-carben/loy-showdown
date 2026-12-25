@@ -3,5 +3,5 @@ use crate::models::battle_state::BattleState;
 /// 陨落 — 在场时双方回合末效果不触发。
 pub struct YunLuoTrait;
 impl Trait for YunLuoTrait {
-    fn get_turn_end_trigger_count_modifier(&self, _state: &BattleState, _side_idx: usize) -> i32 { -1 }
+    fn get_turn_end_trigger_count_modifier(&self, _state: &BattleState, _side_idx: usize) -> i32 { -damage_core::balance::Integer::PvpYunLuoTraitGetTurnEndTriggerCountModifier1.get(1) }
 }

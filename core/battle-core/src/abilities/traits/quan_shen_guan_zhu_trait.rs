@@ -25,11 +25,11 @@ impl Trait for QuanShenGuanZhuTrait {
         _pet_idx: usize,
         _entry_type: EntryType,
     ) {
-        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, Self::INITIAL_STACKS);
+        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, damage_core::balance::Integer::QuanShenGuanZhuTraitInitialStacks.get(Self::INITIAL_STACKS));
     }
 
     fn on_leader_transform(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
-        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, Self::INITIAL_STACKS);
+        ctx.add_trait_buff(side_idx, Self::BUFF_KEY, damage_core::balance::Integer::QuanShenGuanZhuTraitInitialStacks.get(Self::INITIAL_STACKS));
     }
 
     fn on_after_skill_damage(&self, ctx: &mut dyn EffectContext,
@@ -43,10 +43,10 @@ impl Trait for QuanShenGuanZhuTrait {
     ) {
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
         if current <= 0 { return; }
-        if current <= 1 {
+        if current <= damage_core::balance::Integer::FocusDecay.get(1) {
             ctx.remove_trait_buff(attacker_idx, Self::BUFF_KEY);
         } else {
-            ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current - 1);
+            ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, current - damage_core::balance::Integer::FocusDecay.get(1));
         }
     }
 
@@ -63,6 +63,6 @@ impl Trait for QuanShenGuanZhuTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::QuanShenGuanZhuTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

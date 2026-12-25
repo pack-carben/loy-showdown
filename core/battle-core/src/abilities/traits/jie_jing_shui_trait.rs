@@ -29,7 +29,7 @@ impl JieJingShuiTrait {
 
 impl Trait for JieJingShuiTrait {
     fn initial_energy(&self) -> i32 {
-        Self::INITIAL_ENERGY
+        damage_core::balance::Integer::JieJingShuiTraitInitialEnergy.get(Self::INITIAL_ENERGY)
     }
 
     fn on_switch_in(
@@ -45,7 +45,7 @@ impl Trait for JieJingShuiTrait {
         }
         let ice_count = ctx.get_skill_type_use_count(side_idx, Self::COUNT_ELEMENT);
         if ice_count > 0 {
-            let energy = ice_count * Self::ENERGY_PER_ICE_SKILL;
+            let energy = ice_count * damage_core::balance::Integer::JieJingShuiTraitEnergyPerIceSkill.get(Self::ENERGY_PER_ICE_SKILL);
             ctx.gain_energy_by_pet_idx(side_idx, pet_idx, energy);
             if let Some(name) = ctx.get_pet_name(side_idx, pet_idx) {
                 ctx.add_log(format!(

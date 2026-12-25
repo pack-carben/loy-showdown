@@ -32,17 +32,17 @@ impl Trait for DaHuoQiuTrait {
             return;
         }
         let distinct = ctx.record_fire_skill_usage(attacker_idx, &skill.id);
-        if distinct >= Self::REQUIRED_DISTINCT {
+        if distinct >= damage_core::balance::Integer::DaHuoQiuTraitRequiredDistinct.get(Self::REQUIRED_DISTINCT as i32) as usize {
             ctx.clear_fire_skill_usage(attacker_idx);
             ctx.set_pending_no_charge_next_skill(attacker_idx);
             ctx.add_log(format!(
                 "    [大火球] 已使用 {} 种不同火系技能，下次技能无需蓄力",
-                Self::REQUIRED_DISTINCT
+                damage_core::balance::Integer::DaHuoQiuTraitRequiredDistinct.get(Self::REQUIRED_DISTINCT as i32) as usize
             ));
         } else {
             ctx.add_log(format!(
                 "    [大火球] 使用火系技能 {}，已记录 {}/{} 种不同火系技能",
-                skill.name, distinct, Self::REQUIRED_DISTINCT
+                skill.name, distinct, damage_core::balance::Integer::DaHuoQiuTraitRequiredDistinct.get(Self::REQUIRED_DISTINCT as i32) as usize
             ));
         }
     }

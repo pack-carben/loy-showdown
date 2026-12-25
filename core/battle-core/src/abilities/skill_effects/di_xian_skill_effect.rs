@@ -23,7 +23,7 @@ impl SkillEffect for DiXianSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> f64 {
-        1.0 // 威力翻倍
+        damage_core::balance::Ratio::PvpDiXianSkillEffectGetCounterSuccessPowerPercentDelta1.get(1.0) // 威力翻倍
     }
 
     fn apply_after_damage(
@@ -35,7 +35,7 @@ impl SkillEffect for DiXianSkillEffect {
         _result: &DamageResult,
     ) {
         // 正常释放后触发：自己 +7 层物防（+70%），不论是否应对成功
-        ctx.apply_buff(attacker_idx, "defense", 7);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::DiXianSkillEffectApplyAfterDamageApplyBuff1.get(7));
         ctx.add_log("    [地陷] 自己物防 +70%".to_string());
     }
 
@@ -48,7 +48,7 @@ impl SkillEffect for DiXianSkillEffect {
         _result: &DamageResult,
     ) {
         // 应对成功后额外触发：自己再 +7 层物防（共 +14 层 = +140%）
-        ctx.apply_buff(attacker_idx, "defense", 7);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::DiXianSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
         ctx.add_log("    [应对·地陷] 额外物防 +70%（共 140%）".to_string());
     }
 }

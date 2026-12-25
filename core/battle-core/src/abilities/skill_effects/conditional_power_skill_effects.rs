@@ -43,7 +43,7 @@ impl SkillEffect for PoGuanPoShuaiSkillEffect {
             .values()
             .any(|e| e.polarity == BuffPolarity::Negative);
         if has_debuff {
-            60
+            damage_core::balance::Integer::PoGuanPoShuaiSkillEffectGetConditionalFixedPowerBonusAmount1.get(60)
         } else {
             0
         }
@@ -63,8 +63,8 @@ impl SkillEffect for ShaiGuanBenLiuSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> i32 {
         let pet = &state.sides[attacker_idx].current_pet();
-        if pet.current_hp as f64 > pet.max_hp as f64 * 0.8 {
-            75
+        if pet.current_hp as f64 > pet.max_hp as f64 * damage_core::balance::Ratio::ShaiGuanBenLiuSkillEffectGetConditionalFixedPowerBonusFactor1.get(0.8) {
+            damage_core::balance::Integer::ShaiGuanBenLiuSkillEffectGetConditionalFixedPowerBonusAmount1.get(75)
         } else {
             0
         }
@@ -87,7 +87,7 @@ impl SkillEffect for ChuDiQiangJiSkillEffect {
     ) -> i32 {
         let pet = &state.sides[attacker_idx].current_pet();
         if pet.energy == 0 {
-            120
+            damage_core::balance::Integer::ChuDiQiangJiSkillEffectGetConditionalFixedPowerBonusAmount1.get(120)
         } else {
             0
         }
@@ -108,7 +108,7 @@ impl SkillEffect for DangTouBangHeSkillEffect {
     ) -> i32 {
         let opponent_idx = state.opponent_index(attacker_idx);
         if state.switched_in_this_turn.contains(&opponent_idx) {
-            100
+            damage_core::balance::Integer::DangTouBangHeSkillEffectGetConditionalFixedPowerBonusAmount1.get(100)
         } else {
             0
         }
@@ -129,7 +129,7 @@ impl SkillEffect for QiShiYiJiSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> i32 {
         if state.last_turn_counter_success_side == Some(attacker_idx) {
-            180
+            damage_core::balance::Integer::QiShiYiJiSkillEffectGetConditionalFixedPowerBonusAmount1.get(180)
         } else {
             0
         }
@@ -150,7 +150,7 @@ impl SkillEffect for JianZhaoChaiZhaoSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> i32 {
         if state.last_turn_used_status_skill.contains(&attacker_idx) {
-            55
+            damage_core::balance::Integer::JianZhaoChaiZhaoSkillEffectGetConditionalFixedPowerBonusAmount1.get(55)
         } else {
             0
         }
@@ -173,7 +173,7 @@ impl SkillEffect for ShanFengSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> f64 {
         if state.phase_context.current_skill_first_idx == Some(attacker_idx) {
-            0.5
+            damage_core::balance::Ratio::ShanFengSkillEffectGetConditionalPowerPercentDeltaFactor1.get(0.5)
         } else {
             0.0
         }
@@ -193,7 +193,7 @@ impl SkillEffect for HuiXuanTiSkillEffect {
     ) -> f64 {
         let opponent_idx = state.opponent_index(attacker_idx);
         if state.switched_in_this_turn.contains(&opponent_idx) {
-            1.0
+            damage_core::balance::Ratio::PvpHuiXuanTiSkillEffectGetConditionalPowerPercentDelta1.get(1.0)
         } else {
             0.0
         }
@@ -236,7 +236,7 @@ impl SkillEffect for CaoChongChongJiSkillEffect {
     ) -> i32 {
         let opponent_idx = state.opponent_index(attacker_idx);
         if state.switched_in_this_turn.contains(&opponent_idx) {
-            90
+            damage_core::balance::Integer::CaoChongChongJiSkillEffectGetConditionalFixedPowerBonusAmount1.get(90)
         } else {
             0
         }

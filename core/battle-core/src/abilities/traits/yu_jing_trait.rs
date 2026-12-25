@@ -12,8 +12,8 @@ impl Trait for YuJingTrait {
         let predicted = ctx.get_predicted_max_incoming_damage(side_idx);
         if predicted >= ctx.get_current_hp(side_idx) {
             let current = ctx.get_trait_buff_stacks(side_idx, "预警");
-            if current < 2 {
-                ctx.add_trait_buff(side_idx, "预警", current + 1);
+            if current < damage_core::balance::Integer::PvpYuJingTraitOnTurnStart1.get(2) {
+                ctx.add_trait_buff(side_idx, "预警", current + damage_core::balance::Integer::PvpYuJingTraitOnTurnStart2.get(1));
             }
         }
     }

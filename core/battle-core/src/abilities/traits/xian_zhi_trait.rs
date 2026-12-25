@@ -32,6 +32,6 @@ impl Trait for XianZhiTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0).max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::XianZhiTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

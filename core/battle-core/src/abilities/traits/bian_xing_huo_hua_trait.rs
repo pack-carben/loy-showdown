@@ -47,7 +47,7 @@ impl Trait for BianXingHuoHuaTrait {
         side_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> f64 {
-        Self::enemy_gain_layers(state, side_idx) as f64 * 0.10
+        Self::enemy_gain_layers(state, side_idx) as f64 * damage_core::balance::Ratio::BianXingHuoHuaTraitGetPowerPercentDeltaFactor1.get(0.10)
     }
 
     fn on_turn_start(&self, ctx: &mut dyn EffectContext, side_idx: usize) {

@@ -92,9 +92,9 @@ impl GameTurnMode {
     /// PVE / 未知一律回落到 [`RULE_MAX_TURNS`]（安全上界，未实测不猜小值）。
     pub fn max_turns(self) -> i32 {
         match self {
-            GameTurnMode::Ranked => RANKED_MAX_TURNS,
-            GameTurnMode::Friendly => FRIENDLY_MAX_TURNS,
-            GameTurnMode::Pve | GameTurnMode::Unknown => RULE_MAX_TURNS,
+            GameTurnMode::Ranked => damage_core::balance::Integer::MatchFormatRankedMaxTurns.get(RANKED_MAX_TURNS),
+            GameTurnMode::Friendly => damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(FRIENDLY_MAX_TURNS),
+            GameTurnMode::Pve | GameTurnMode::Unknown => damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(RULE_MAX_TURNS),
         }
     }
 }
@@ -128,8 +128,8 @@ impl MatchFormat {
     /// 本格式的初始命格（唯一数值出口；3v3=2，6v6=4=[`BattleSide::INITIAL_LIVES`]）。
     pub fn initial_lives(self) -> i32 {
         match self {
-            MatchFormat::Singles66 => BattleSide::INITIAL_LIVES,
-            MatchFormat::Draft3v3 => DRAFT3V3_LIVES,
+            MatchFormat::Singles66 => damage_core::balance::Integer::BattleStateInitialLives.get(BattleSide::INITIAL_LIVES),
+            MatchFormat::Draft3v3 => damage_core::balance::Integer::MatchFormatDraft3v3Lives.get(DRAFT3V3_LIVES),
         }
     }
 
@@ -142,7 +142,7 @@ impl MatchFormat {
     /// **调用方禁止自行写 50 / 100**。
     pub fn max_turns(self) -> i32 {
         match self {
-            MatchFormat::Singles66 | MatchFormat::Draft3v3 => RULE_MAX_TURNS,
+            MatchFormat::Singles66 | MatchFormat::Draft3v3 => damage_core::balance::Integer::MatchFormatFriendlyMaxTurns.get(RULE_MAX_TURNS),
         }
     }
 }

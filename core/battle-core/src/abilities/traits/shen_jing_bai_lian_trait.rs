@@ -14,7 +14,7 @@ impl Trait for ShenJingBaiLianTrait {
 
     fn on_ally_counter_success(&self, ctx: &mut dyn EffectContext, _side_idx: usize, my_idx: usize) {
         let current = ctx.get_trait_buff_stacks_by_pet_idx(_side_idx, my_idx, "身经百练");
-        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "身经百练", current + 1);
+        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "身经百练", current + damage_core::balance::Integer::PvpShenJingBaiLianTraitOnAllyCounterSuccess1.get(1));
     }
 
     fn get_power_percent_delta(&self, state: &BattleState, side_idx: usize, skill: &BattleSkillSpec) -> f64 {
@@ -30,6 +30,6 @@ impl Trait for ShenJingBaiLianTrait {
         if stacks <= 0 {
             return 0.0;
         }
-        stacks as f64 * 0.20
+        stacks as f64 * damage_core::balance::Ratio::ShenJingBaiLianTraitGetPowerPercentDeltaFactor1.get(0.20)
     }
 }

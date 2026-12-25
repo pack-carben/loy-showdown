@@ -22,8 +22,8 @@ impl Trait for ZuiHaoDeHuoBanTrait {
     fn on_after_skill_damage(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, type_modifier: f64, _effective_cost: i32, _defender_defeated: bool, _actual_damage: i32) {
         if type_modifier <= 1.0 { return; }
         let current = ctx.get_trait_buff_stacks(attacker_idx, Self::BUFF_KEY);
-        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, (current + 1).min(Self::MAX_STACKS));
-        ctx.gain_energy(attacker_idx, 2);
+        ctx.add_trait_buff(attacker_idx, Self::BUFF_KEY, (current + damage_core::balance::Integer::PvpZuiHaoDeHuoBanTraitOnAfterSkillDamage1.get(1)).min(damage_core::balance::Integer::ZuiHaoDeHuoBanTraitMaxStacks.get(Self::MAX_STACKS)));
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::ZuiHaoDeHuoBanTraitOnAfterSkillDamageGainEnergy1.get(2));
     }
 
     /// 攻防速三通道（`attack` 双攻 / `defense` 双防 / `speed` 速度百分比）。
@@ -37,6 +37,6 @@ impl Trait for ZuiHaoDeHuoBanTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ZuiHaoDeHuoBanTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

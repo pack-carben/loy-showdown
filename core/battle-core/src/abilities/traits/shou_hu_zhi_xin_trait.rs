@@ -54,7 +54,7 @@ impl Trait for ShouHuZhiXinTrait {
                 }
             }
         }
-        Self::DEFENSE_BONUS_PER_BUFF_TYPE * labels.len() as f64
+        damage_core::balance::Ratio::ShouHuZhiXinTraitDefenseBonusPerBuffType.get(Self::DEFENSE_BONUS_PER_BUFF_TYPE) * labels.len() as f64
     }
 }
 

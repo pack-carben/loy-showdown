@@ -19,7 +19,7 @@ impl SkillEffect for ZaiESkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> i32 {
-        120
+        damage_core::balance::Integer::ZaiESkillEffectGetCounterSuccessFixedPowerBonusAmount1.get(120)
     }
 
     fn apply_on_counter_success(

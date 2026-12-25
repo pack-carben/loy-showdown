@@ -32,7 +32,7 @@ impl Trait for BuXiuTrait {
         // 力竭 4 回合后复活（力竭的那回合不算），回满血（ADR-042 补实现：
         // 此前恒 None，骨龙复活从未生效）
         let fainted_turn = fainted_pet.fainted_turn?;
-        if state.turn >= fainted_turn + 4 {
+        if state.turn >= fainted_turn + damage_core::balance::Integer::ImmortalReviveTurns.get(4) {
             Some(fainted_pet.max_hp)
         } else {
             None

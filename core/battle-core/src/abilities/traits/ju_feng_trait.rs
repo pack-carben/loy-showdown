@@ -92,6 +92,6 @@ impl Trait for JuFengTrait {
     fn get_life_loss_reduction_on_faint(&self, _state: &BattleState, _side_idx: usize) -> i32 {
         // 被击败时额外损失 1 点魔力（返回负值 = 额外损失，与"诈死"减免方向相反）。
         // 无条件生效：lives == 1（最后一命）时仍返回 -1。
-        -1
+        -damage_core::balance::Integer::PvpJuFengTraitGetLifeLossReductionOnFaint1.get(1)
     }
 }

@@ -34,10 +34,10 @@ impl Trait for TuShuiTrait {
         }
         let opp = 1 - side_idx;
         // 双攻 +10% / 双防 -10%（±1 层 = ±10%，apply_buff 漏斗统一写 buffs）
-        ctx.apply_buff(opp, "attack", 1);
-        ctx.apply_buff(opp, "magicAttack", 1);
-        ctx.apply_buff(opp, "defense", -1);
-        ctx.apply_buff(opp, "magicDefense", -1);
+        ctx.apply_buff(opp, "attack", damage_core::balance::Integer::TuShuiTraitOnSelfSkillUsedApplyBuff1.get(1));
+        ctx.apply_buff(opp, "magicAttack", damage_core::balance::Integer::TuShuiTraitOnSelfSkillUsedApplyBuff2.get(1));
+        ctx.apply_buff(opp, "defense", -damage_core::balance::Integer::TuShuiTraitOnSelfSkillUsedApplyBuff3.get(1));
+        ctx.apply_buff(opp, "magicDefense", -damage_core::balance::Integer::TuShuiTraitOnSelfSkillUsedApplyBuff4.get(1));
         ctx.add_log(format!(
             "  [{}] {} 使用水弹：{} 双攻+10%、双防-10%",
             Self::TRAIT_NAME,

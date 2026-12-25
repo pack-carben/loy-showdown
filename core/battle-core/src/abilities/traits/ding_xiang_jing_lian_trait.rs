@@ -13,13 +13,13 @@ impl Trait for DingXiangJingLianTrait {
     fn on_ally_after_skill_damage(&self, ctx: &mut dyn EffectContext, _side_idx: usize, my_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _type_modifier: f64) {
         if !skill.is_defense() { return; }
         let current = ctx.get_trait_buff_stacks_by_pet_idx(_side_idx, my_idx, "定向精炼");
-        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "定向精炼", current + 1);
+        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, "定向精炼", current + damage_core::balance::Integer::PvpDingXiangJingLianTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     fn get_power_percent_delta(&self, state: &BattleState, side_idx: usize, skill: &BattleSkillSpec) -> f64 {
         if skill.r#type != "machine" && skill.r#type != "ground" { return 0.0; }
         let stacks = state.sides[side_idx].current_pet().trait_buffs.get("定向精炼").copied().unwrap_or(0);
         if stacks <= 0 { return 0.0; }
-        stacks as f64 * 0.10
+        stacks as f64 * damage_core::balance::Ratio::DingXiangJingLianTraitGetPowerPercentDeltaFactor1.get(0.10)
     }
 }

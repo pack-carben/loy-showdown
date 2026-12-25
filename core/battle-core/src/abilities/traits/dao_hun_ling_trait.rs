@@ -29,7 +29,7 @@ impl DaoHunLingTrait {
 
 impl Trait for DaoHunLingTrait {
     fn initial_energy(&self) -> i32 {
-        Self::INITIAL_ENERGY
+        damage_core::balance::Integer::DaoHunLingTraitInitialEnergy.get(Self::INITIAL_ENERGY)
     }
 
     fn on_opponent_skill_used_from_bench(
@@ -48,12 +48,12 @@ impl Trait for DaoHunLingTrait {
         if ctx.has_pet_ever_entered(my_side_idx, my_pet_idx) {
             return;
         }
-        ctx.add_energy_uncapped_by_pet_idx(my_side_idx, my_pet_idx, Self::ENERGY_PER_ENEMY_CHARGE);
+        ctx.add_energy_uncapped_by_pet_idx(my_side_idx, my_pet_idx, damage_core::balance::Integer::DaoHunLingTraitEnergyPerEnemyCharge.get(Self::ENERGY_PER_ENEMY_CHARGE));
         if let Some(name) = ctx.get_pet_name(my_side_idx, my_pet_idx) {
             ctx.add_log(format!(
                 "    [盗魂铃] 敌方聚能，{} 积累 {} 能量（可突破上限）",
                 name,
-                Self::ENERGY_PER_ENEMY_CHARGE
+                damage_core::balance::Integer::DaoHunLingTraitEnergyPerEnemyCharge.get(Self::ENERGY_PER_ENEMY_CHARGE)
             ));
         }
     }
@@ -70,7 +70,7 @@ impl Trait for DaoHunLingTrait {
             ctx.add_log(format!(
                 "    [盗魂铃] {} 在场，回复能量 -{}",
                 name,
-                Self::GAIN_REDUCTION_ON_FIELD
+                damage_core::balance::Integer::DaoHunLingTraitGainReductionOnField.get(Self::GAIN_REDUCTION_ON_FIELD)
             ));
         }
     }

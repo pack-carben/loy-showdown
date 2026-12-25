@@ -5,6 +5,6 @@ use crate::models::battle_state::BattleState;
 pub struct MangCongTrait;
 impl Trait for MangCongTrait {
     fn get_self_cost_increase(&self, _state: &BattleState, _side_idx: usize, skill: &BattleSkillSpec) -> i32 {
-        if skill.r#type != "phantom" { -2 } else { 0 }
+        if skill.r#type != "phantom" { -damage_core::balance::Integer::MangCongTraitGetSelfCostIncreaseAmount1.get(2) } else { 0 }
     }
 }

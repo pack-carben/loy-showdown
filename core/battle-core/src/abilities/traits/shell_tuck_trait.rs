@@ -27,7 +27,7 @@ impl Trait for ShellTuckTrait {
         skill: &crate::models::battle_skill_spec::BattleSkillSpec,
     ) -> i32 {
         if skill.is_defense() {
-            -Self::COST_REDUCTION
+            -damage_core::balance::Integer::ShellTuckTraitCostReduction.get(Self::COST_REDUCTION)
         } else {
             0
         }

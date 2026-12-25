@@ -27,7 +27,7 @@ impl Trait for LengGuangYuanTrait {
         if skill.r#type == Self::BENEFIT_ELEMENT
             && state.last_turn_used_skill_types.contains(Self::TRIGGER_ELEMENT)
         {
-            Self::POWER_BONUS
+            damage_core::balance::Ratio::LengGuangYuanTraitPowerBonus.get(Self::POWER_BONUS)
         } else {
             0.0
         }

@@ -42,12 +42,12 @@ pub trait Trait: Send + Sync {
 
     /// 持有此特性的精灵的初始能量值。
     fn initial_energy(&self) -> i32 {
-        10
+        damage_core::balance::Integer::EnergyInitial.get(10)
     }
 
     /// 持有此特性的精灵的能量上限。
     fn energy_cap(&self) -> i32 {
-        10
+        damage_core::balance::Integer::EnergyCapacity.get(10)
     }
 
     /// 持有此特性的精灵的初始生命百分比。

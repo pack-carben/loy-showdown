@@ -20,7 +20,7 @@ impl Trait for TunJiTrait {
         }
 
         // 每 1 能量 +10%，线性缩放
-        pet.energy as f64 * Self::DEFENSE_BONUS_PER_ENERGY
+        pet.energy as f64 * damage_core::balance::Ratio::TunJiTraitDefenseBonusPerEnergy.get(Self::DEFENSE_BONUS_PER_ENERGY)
     }
 
     fn get_passive_bonus_label(

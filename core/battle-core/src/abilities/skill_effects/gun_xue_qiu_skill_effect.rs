@@ -26,7 +26,7 @@ impl SkillEffect for GunXueQiuSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 2);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::GunXueQiuSkillEffectApplyAfterDamageAddStatus1.get(2));
     }
 
     fn apply_on_counter_success(
@@ -37,7 +37,7 @@ impl SkillEffect for GunXueQiuSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 2);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::GunXueQiuSkillEffectApplyOnCounterSuccessAddStatus1.get(2));
     }
 
     /// 官方文本（种子库 description）：「应对状态：额外获得2层，本次技能威力翻倍。」
@@ -51,7 +51,7 @@ impl SkillEffect for GunXueQiuSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> f64 {
-        1.0
+        damage_core::balance::Ratio::PvpGunXueQiuSkillEffectGetCounterSuccessPowerPercentDelta1.get(1.0)
     }
 }
 

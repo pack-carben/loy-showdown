@@ -30,7 +30,7 @@ impl Trait for YuZhouZhiYanTrait {
         }
         let enemy_idx = 1 - side_idx;
         let stacks = state.sides[enemy_idx].stacks_of(MarkType::Meteor);
-        stacks as f64 * Self::DEFENSE_BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::YuZhouZhiYanTraitDefenseBonusPerStack.get(Self::DEFENSE_BONUS_PER_STACK)
     }
 
     fn get_passive_bonus_label(

@@ -49,10 +49,10 @@ impl Trait for ELongDeSheWangTrait {
         if ctx.get_level_override(side_idx).is_some() {
             return;
         }
-        ctx.set_level(side_idx, ctx.get_battle_level(side_idx) + Self::INITIAL_BONUS);
+        ctx.set_level(side_idx, ctx.get_battle_level(side_idx) + damage_core::balance::Integer::ELongDeSheWangTraitInitialBonus.get(Self::INITIAL_BONUS));
         ctx.add_log(format!(
             "  [恶龙的奢望] 初始等级+{}（当前{}级）",
-            Self::INITIAL_BONUS,
+            damage_core::balance::Integer::ELongDeSheWangTraitInitialBonus.get(Self::INITIAL_BONUS),
             ctx.get_battle_level(side_idx)
         ));
     }
@@ -60,7 +60,7 @@ impl Trait for ELongDeSheWangTrait {
     fn on_turn_end(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
         // ADR-338 ③：降级 = +1 层（每层 −10 级），不直写标量；ADR-344 起该通道
         // 与 buff 减益管线完全解绑（官方修复后降级不再算减益）。
-        ctx.add_level_down(side_idx, 1);
+        ctx.add_level_down(side_idx, damage_core::balance::Integer::PvpELongDeSheWangTraitOnTurnEnd1.get(1));
         ctx.add_log(format!(
             "  [恶龙的奢望] 回合结束降级层+1（当前{}级）",
             ctx.get_battle_level(side_idx)
@@ -76,10 +76,10 @@ impl Trait for ELongDeSheWangTrait {
         _source: DamageSource,
         _effective_cost: i32,
     ) -> f64 {
-        if state.sides[defender_idx].current_pet().battle_level() < Self::DAMAGE_TAKEN_THRESHOLD {
-            Self::DAMAGE_TAKEN_MULTIPLIER
+        if state.sides[defender_idx].current_pet().battle_level() < damage_core::balance::Integer::ELongDeSheWangTraitDamageTakenThreshold.get(Self::DAMAGE_TAKEN_THRESHOLD) {
+            damage_core::balance::Ratio::ELongDeSheWangTraitDamageTakenMultiplier.get(Self::DAMAGE_TAKEN_MULTIPLIER)
         } else {
-            1.0
+            damage_core::balance::Ratio::PvpELongDeSheWangTraitGetIncomingDamageModifier1.get(1.0)
         }
     }
 
@@ -90,7 +90,7 @@ impl Trait for ELongDeSheWangTrait {
         pet: &PetBattleState,
     ) -> Option<String> {
         let level = pet.battle_level();
-        if level < Self::DAMAGE_TAKEN_THRESHOLD {
+        if level < damage_core::balance::Integer::ELongDeSheWangTraitDamageTakenThreshold.get(Self::DAMAGE_TAKEN_THRESHOLD) {
             Some(format!("等级{}（受伤+40%）", level))
         } else {
             Some(format!("等级{}", level))

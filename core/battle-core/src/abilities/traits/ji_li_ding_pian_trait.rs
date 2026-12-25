@@ -28,7 +28,7 @@ impl Trait for JiLiDingPianTrait {
                             source: Some("吉利丁片".to_string()),
                             from_trait: true,
                         },
-                        2,
+                        damage_core::balance::Integer::PvpJiLiDingPianTraitOnSwitchOut1.get(2),
                     ),
                     (
                         BuffKey::Typed {
@@ -37,7 +37,7 @@ impl Trait for JiLiDingPianTrait {
                             source: Some("吉利丁片".to_string()),
                             from_trait: true,
                         },
-                        2,
+                        damage_core::balance::Integer::PvpJiLiDingPianTraitOnSwitchOut2.get(2),
                     ),
                 ]),
                 immune_statuses: [StatusType::Freeze].into_iter().collect(),

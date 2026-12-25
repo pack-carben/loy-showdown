@@ -22,7 +22,7 @@ impl Trait for ZhuHunNiaoTrait {
         }
 
         // 攻击技能有效能耗 <= 1 时完全免疫
-        if effective_cost <= 1 {
+        if effective_cost <= damage_core::balance::Integer::SoulBirdMaxImmuneCost.get(1) {
             0.0
         } else {
             1.0

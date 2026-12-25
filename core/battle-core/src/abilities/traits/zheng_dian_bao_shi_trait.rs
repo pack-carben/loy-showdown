@@ -40,7 +40,7 @@ impl Trait for ZhengDianBaoShiTrait {
         ctx.restore_full_hp_and_energy(side_idx);
         ctx.add_log(format!(
             "    [整点报时] 检测到累计消耗能量恰好为 {}，回满能量和生命",
-            Self::TRIGGER_THRESHOLD
+            damage_core::balance::Integer::ZhengDianBaoShiTraitTriggerThreshold.get(Self::TRIGGER_THRESHOLD)
         ));
     }
 }

@@ -258,7 +258,7 @@ pub fn preview_status_settlement(
 
     // 冻结死亡线：与 PetBattleState::freeze_death_floor 同式（i64 防溢出）；
     // 层数用覆盖后的值，故不能直接调 freeze_death_floor。
-    let freeze_line = |stacks: i32| ((max_hp as i64) * (stacks as i64) * 5 / 100) as i32;
+    let freeze_line = |stacks: i32| ((max_hp as i64) * (stacks as i64) * damage_core::balance::Integer::StatusFreezePercent.get(5) as i64 / 100) as i32;
     let line_now = freeze_line(freeze_stacks);
 
     // 免疫来源：属性（冰系）+ 特性赋予（immune_statuses 含 Freeze）。
@@ -288,7 +288,7 @@ pub fn preview_status_settlement(
         } else if immune {
             (0, 0)
         } else {
-            (2, 0)
+            (damage_core::balance::Integer::WeatherSnowFreezeStacks.get(2), 0)
         }
     } else {
         (0, 0)
@@ -321,7 +321,7 @@ pub fn preview_status_settlement(
         fainted: pet.fainted,
         statuses,
         tick_total,
-        burn_decay_to: burn / 2,
+        burn_decay_to: burn / damage_core::balance::Integer::StatusBurnDecayDivisor.get(2),
         freeze: FreezePreview {
             stacks: freeze_stacks,
             line_now,

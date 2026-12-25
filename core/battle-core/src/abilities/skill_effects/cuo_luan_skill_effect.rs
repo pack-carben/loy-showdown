@@ -21,7 +21,7 @@ impl SkillEffect for CuoLuanSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_mark(defender_idx, MarkType::Meteor, 3);
+        ctx.add_mark(defender_idx, MarkType::Meteor, damage_core::balance::Integer::CuoLuanSkillEffectApplyOnCounterSuccessAddMark1.get(3));
         ctx.add_log("    [应对·错乱] 施加 3 层星陨印记".to_string());
     }
 }

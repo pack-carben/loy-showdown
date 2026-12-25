@@ -22,7 +22,7 @@ impl Trait for ShenTouTrait {
     fn on_ally_after_skill_damage(&self, ctx: &mut dyn EffectContext, _side_idx: usize, my_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _type_modifier: f64) {
         if skill.r#type != "fighting" && skill.r#type != "ground" { return; }
         let current = ctx.get_trait_buff_stacks_by_pet_idx(_side_idx, my_idx, Self::BUFF_KEY);
-        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, Self::BUFF_KEY, current + 1);
+        ctx.set_trait_buff_by_pet_idx(_side_idx, my_idx, Self::BUFF_KEY, current + damage_core::balance::Integer::PvpShenTouTraitOnAllyAfterSkillDamage1.get(1));
     }
 
     /// 攻防通道（`attack` 双攻 / `defense` 双防）：每层 +5%（永久累积）。
@@ -36,6 +36,6 @@ impl Trait for ShenTouTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ShenTouTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

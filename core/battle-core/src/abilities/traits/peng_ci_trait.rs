@@ -24,6 +24,6 @@ impl Trait for PengCiTrait {
         _actual_damage: i32,
     ) {
         if skill.r#type != "dark" { return; }
-        ctx.lose_energy(defender_idx, Self::ENERGY_LOSS);
+        ctx.lose_energy(defender_idx, damage_core::balance::Integer::PengCiTraitEnergyLoss.get(Self::ENERGY_LOSS));
 }
 }

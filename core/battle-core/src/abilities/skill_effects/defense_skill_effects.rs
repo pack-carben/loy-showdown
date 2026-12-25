@@ -48,7 +48,7 @@ fn reduce(ctx: &mut dyn EffectContext, side: usize, reduction: f64) {
 pub struct FangYuSkillEffect;
 impl SkillEffect for FangYuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::FangYuSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 }
 
@@ -56,7 +56,7 @@ impl SkillEffect for FangYuSkillEffect {
 pub struct FengQiangSkillEffect;
 impl SkillEffect for FengQiangSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.50);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::FengQiangSkillEffectApplyStatusEffectFactor1.get(0.50));
     }
 }
 
@@ -64,7 +64,7 @@ impl SkillEffect for FengQiangSkillEffect {
 pub struct ShouHuZhouSkillEffect;
 impl SkillEffect for ShouHuZhouSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ShouHuZhouSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 }
 
@@ -72,7 +72,7 @@ impl SkillEffect for ShouHuZhouSkillEffect {
 pub struct DuTaiSkillEffect;
 impl SkillEffect for DuTaiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::DuTaiSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 }
 
@@ -80,7 +80,7 @@ impl SkillEffect for DuTaiSkillEffect {
 pub struct DunDiSkillEffect;
 impl SkillEffect for DunDiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.50);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::DunDiSkillEffectApplyStatusEffectFactor1.get(0.50));
         ctx.set_switch_out(attacker_idx);
     }
 }
@@ -92,7 +92,7 @@ impl SkillEffect for DunDiSkillEffect {
 pub struct YingHuaSkillEffect;
 impl SkillEffect for YingHuaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::YingHuaSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 
     fn get_conditional_cost_delta(
@@ -102,7 +102,7 @@ impl SkillEffect for YingHuaSkillEffect {
         _skill: &BattleSkillSpec,
     ) -> i32 {
         if state.last_turn_used_attack_skill.contains(&attacker_idx) {
-            -2
+            -damage_core::balance::Integer::YingHuaSkillEffectGetConditionalCostDeltaAmount1.get(2)
         } else {
             0
         }
@@ -113,7 +113,7 @@ impl SkillEffect for YingHuaSkillEffect {
 pub struct XuJiaPoChanSkillEffect;
 impl SkillEffect for XuJiaPoChanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XuJiaPoChanSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn on_energy_shortfall(
@@ -128,7 +128,7 @@ impl SkillEffect for XuJiaPoChanSkillEffect {
             return false;
         }
         // 每缺 1 能量消耗 5% 生命（官方文本「消耗5%生命代替1能量」）
-        let cost_hp = ((ctx.get_max_hp(attacker_idx) as f64) * 0.05 * shortfall as f64).floor() as i32;
+        let cost_hp = ((ctx.get_max_hp(attacker_idx) as f64) * damage_core::balance::Ratio::XuJiaPoChanSkillEffectOnEnergyShortfallFactor1.get(0.05) * shortfall as f64).floor() as i32;
         ctx.damage_current_pet(attacker_idx, cost_hp);
         true
     }
@@ -141,7 +141,7 @@ pub struct BuKeJieChuSkillEffect;
 impl SkillEffect for BuKeJieChuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         let poison = ctx.get_poison_stacks(ctx.opponent_index(attacker_idx));
-        reduce(ctx, attacker_idx, 0.50 + 0.10 * poison as f64);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BuKeJieChuSkillEffectApplyStatusEffectFactor1.get(0.50) + damage_core::balance::Ratio::BuKeJieChuSkillEffectApplyStatusEffectFactor2.get(0.10) * poison as f64);
     }
 }
 
@@ -153,11 +153,11 @@ impl SkillEffect for BuKeJieChuSkillEffect {
 pub struct BuDongRuShanSkillEffect;
 impl SkillEffect for BuDongRuShanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BuDongRuShanSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "attack", 5);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::BuDongRuShanSkillEffectApplyOnCounterSuccessApplyBuff1.get(5));
     }
 }
 
@@ -165,11 +165,11 @@ impl SkillEffect for BuDongRuShanSkillEffect {
 pub struct CiDunSkillEffect;
 impl SkillEffect for CiDunSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::CiDunSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(defender_idx, "attack", -7);
+        ctx.apply_buff(defender_idx, "attack", -damage_core::balance::Integer::CiDunSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
     }
 }
 
@@ -177,11 +177,11 @@ impl SkillEffect for CiDunSkillEffect {
 pub struct XianWeiHuaSkillEffect;
 impl SkillEffect for XianWeiHuaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XianWeiHuaSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "defense", 7);
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::XianWeiHuaSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
     }
 }
 
@@ -189,11 +189,11 @@ impl SkillEffect for XianWeiHuaSkillEffect {
 pub struct XuHuaSkillEffect;
 impl SkillEffect for XuHuaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XuHuaSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "magicDefense", 7);
+        ctx.apply_buff(attacker_idx, "magicDefense", damage_core::balance::Integer::XuHuaSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
     }
 }
 
@@ -201,11 +201,11 @@ impl SkillEffect for XuHuaSkillEffect {
 pub struct ShuiPaoDunSkillEffect;
 impl SkillEffect for ShuiPaoDunSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ShuiPaoDunSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "magicAttack", 7);
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::ShuiPaoDunSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
     }
 }
 
@@ -213,12 +213,12 @@ impl SkillEffect for ShuiPaoDunSkillEffect {
 pub struct FangFanSkillEffect;
 impl SkillEffect for FangFanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::FangFanSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "attack", 7);
-        ctx.apply_buff(attacker_idx, "magicAttack", 7);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::FangFanSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
+        ctx.apply_buff(attacker_idx, "magicAttack", damage_core::balance::Integer::FangFanSkillEffectApplyOnCounterSuccessApplyBuff2.get(7));
     }
 }
 
@@ -230,17 +230,17 @@ impl SkillEffect for FangFanSkillEffect {
 pub struct BingQiangSkillEffect;
 impl SkillEffect for BingQiangSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BingQiangSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 2);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::BingQiangSkillEffectApplyOnCounterSuccessAddStatus1.get(2));
     }
 
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::EnemyMark {
             mark: "freeze".to_string(),
-            stacks: 2,
+            stacks: damage_core::balance::Integer::PvpBingQiangSkillEffectRuleCapabilities1.get(2),
             per_stack: 0,
             timing: "on_counter".to_string(),
         }]
@@ -251,11 +251,11 @@ impl SkillEffect for BingQiangSkillEffect {
 pub struct HuoYanHuDunSkillEffect;
 impl SkillEffect for HuoYanHuDunSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::HuoYanHuDunSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Burn, 6);
+        ctx.add_status(defender_idx, StatusType::Burn, damage_core::balance::Integer::HuoYanHuDunSkillEffectApplyOnCounterSuccessAddStatus1.get(6));
     }
 }
 
@@ -263,11 +263,11 @@ impl SkillEffect for HuoYanHuDunSkillEffect {
 pub struct MingXiangSkillEffect;
 impl SkillEffect for MingXiangSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::MingXiangSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_mark(defender_idx, MarkType::Meteor, 2);
+        ctx.add_mark(defender_idx, MarkType::Meteor, damage_core::balance::Integer::MingXiangSkillEffectApplyOnCounterSuccessAddMark1.get(2));
     }
 }
 
@@ -275,11 +275,11 @@ impl SkillEffect for MingXiangSkillEffect {
 pub struct BingDanKeSkillEffect;
 impl SkillEffect for BingDanKeSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BingDanKeSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_mark(defender_idx, MarkType::Slow, 2);
+        ctx.add_mark(defender_idx, MarkType::Slow, damage_core::balance::Integer::BingDanKeSkillEffectApplyOnCounterSuccessAddMark1.get(2));
     }
 }
 
@@ -287,11 +287,11 @@ impl SkillEffect for BingDanKeSkillEffect {
 pub struct ChaoXiSkillEffect;
 impl SkillEffect for ChaoXiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.60);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ChaoXiSkillEffectApplyStatusEffectFactor1.get(0.60));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_mark(attacker_idx, MarkType::Wet, 1);
+        ctx.add_mark(attacker_idx, MarkType::Wet, damage_core::balance::Integer::ChaoXiSkillEffectApplyOnCounterSuccessAddMark1.get(1));
     }
 }
 
@@ -299,11 +299,11 @@ impl SkillEffect for ChaoXiSkillEffect {
 pub struct YuNiBiaoPiSkillEffect;
 impl SkillEffect for YuNiBiaoPiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::YuNiBiaoPiSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_trait_buff(defender_idx, "hitCount", -3);
+        ctx.add_trait_buff(defender_idx, "hitCount", -damage_core::balance::Integer::PvpYuNiBiaoPiSkillEffectApplyOnCounterSuccess1.get(3));
     }
 }
 
@@ -311,11 +311,11 @@ impl SkillEffect for YuNiBiaoPiSkillEffect {
 pub struct PengShaSkillEffect;
 impl SkillEffect for PengShaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::PengShaSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_moe_stacks(defender_idx, 1);
+        ctx.add_moe_stacks(defender_idx, damage_core::balance::Integer::PengShaSkillEffectApplyOnCounterSuccessAddMoeStacks1.get(1));
     }
 }
 
@@ -327,11 +327,11 @@ impl SkillEffect for PengShaSkillEffect {
 pub struct BaoFuSkillEffect;
 impl SkillEffect for BaoFuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BaoFuSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.lose_energy(defender_idx, 3);
+        ctx.lose_energy(defender_idx, damage_core::balance::Integer::BaoFuSkillEffectApplyOnCounterSuccessLoseEnergy1.get(3));
     }
 }
 
@@ -339,11 +339,11 @@ impl SkillEffect for BaoFuSkillEffect {
 pub struct LaZhiMoSkillEffect;
 impl SkillEffect for LaZhiMoSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::LaZhiMoSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.gain_energy(attacker_idx, 3);
+        ctx.gain_energy(attacker_idx, damage_core::balance::Integer::LaZhiMoSkillEffectApplyOnCounterSuccessGainEnergy1.get(3));
     }
 }
 
@@ -351,11 +351,11 @@ impl SkillEffect for LaZhiMoSkillEffect {
 pub struct MeiNongDuTiaoZhengSkillEffect;
 impl SkillEffect for MeiNongDuTiaoZhengSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::MeiNongDuTiaoZhengSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        let heal = (ctx.get_max_hp(attacker_idx) as f64 * 0.20).floor() as i32;
+        let heal = (ctx.get_max_hp(attacker_idx) as f64 * damage_core::balance::Ratio::MeiNongDuTiaoZhengSkillEffectApplyOnCounterSuccessFactor1.get(0.20)).floor() as i32;
         ctx.heal(attacker_idx, heal);
     }
 }
@@ -364,13 +364,13 @@ impl SkillEffect for MeiNongDuTiaoZhengSkillEffect {
 pub struct XueTiShenSkillEffect;
 impl SkillEffect for XueTiShenSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XueTiShenSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         let gain = ctx
             .get_countered_skill_spec(attacker_idx)
-            .map(|s| s.energy_cost.max(0) * 2)
+            .map(|s| s.energy_cost.max(0) * damage_core::balance::Integer::PvpXueTiShenSkillEffectApplyOnCounterSuccess1.get(2))
             .unwrap_or(0);
         if gain > 0 {
             ctx.gain_energy(attacker_idx, gain);
@@ -385,14 +385,14 @@ impl SkillEffect for XueTiShenSkillEffect {
 pub struct YanHuSkillEffect;
 impl SkillEffect for YanHuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::YanHuSkillEffectApplyStatusEffectFactor1.get(0.70));
         ctx.set_emergency_switch_out(attacker_idx);
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         // 下个入场精灵获得减伤70%（受击倍率 0.3），换人时由
         // BattleSide::apply_inherited_damage_reduction 应用到新精灵
-        ctx.set_inherited_damage_reduction(attacker_idx, 0.30);
+        ctx.set_inherited_damage_reduction(attacker_idx, damage_core::balance::Ratio::YanHuSkillEffectApplyOnCounterSuccessFactor1.get(0.30));
     }
 }
 
@@ -400,12 +400,12 @@ impl SkillEffect for YanHuSkillEffect {
 pub struct DengJiaJiaoHuanSkillEffect;
 impl SkillEffect for DengJiaJiaoHuanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::DengJiaJiaoHuanSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         // 50% 吸血 = 能力等级「吸血」buff 5 层 × 10%（消费点 life_steal_rate）
-        ctx.apply_buff(attacker_idx, "vampirism", 5);
+        ctx.apply_buff(attacker_idx, "vampirism", damage_core::balance::Integer::DengJiaJiaoHuanSkillEffectApplyOnCounterSuccessApplyBuff1.get(5));
     }
 }
 
@@ -419,11 +419,11 @@ impl SkillEffect for ChongJieZhenSkillEffect {
     }
 
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ChongJieZhenSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.grant_random_devotion(attacker_idx, 1);
+        ctx.grant_random_devotion(attacker_idx, damage_core::balance::Integer::ChongJieZhenSkillEffectApplyOnCounterSuccessGrantRandomDevotion1.get(1));
     }
 }
 
@@ -435,11 +435,11 @@ impl SkillEffect for ChongJieZhenSkillEffect {
 pub struct FangFanFanJiSkillEffect;
 impl SkillEffect for FangFanFanJiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::FangFanFanJiSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_skill_power_delta_to_all(attacker_idx, 40);
+        ctx.add_skill_power_delta_to_all(attacker_idx, damage_core::balance::Integer::FangFanFanJiSkillEffectApplyOnCounterSuccessAddSkillPowerDeltaToAll1.get(40));
     }
 }
 
@@ -447,11 +447,11 @@ impl SkillEffect for FangFanFanJiSkillEffect {
 pub struct CuiHuoSkillEffect;
 impl SkillEffect for CuiHuoSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::CuiHuoSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_next_attack_power_multiplier(attacker_idx, 2.0);
+        ctx.set_next_attack_power_multiplier(attacker_idx, damage_core::balance::Ratio::CuiHuoSkillEffectApplyOnCounterSuccessFactor1.get(2.0));
     }
 }
 
@@ -459,13 +459,13 @@ impl SkillEffect for CuiHuoSkillEffect {
 pub struct NengLiangShouHengSkillEffect;
 impl SkillEffect for NengLiangShouHengSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::NengLiangShouHengSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         // 两侧（自己 + 敌方）全技能能耗 -1：`costReduction` 为全技能能耗减免通道
-        ctx.add_trait_buff(attacker_idx, "costReduction", 1);
-        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "costReduction", 1);
+        ctx.add_trait_buff(attacker_idx, "costReduction", damage_core::balance::Integer::PvpNengLiangShouHengSkillEffectApplyOnCounterSuccess1.get(1));
+        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "costReduction", damage_core::balance::Integer::PvpNengLiangShouHengSkillEffectApplyOnCounterSuccess2.get(1));
     }
 }
 
@@ -473,13 +473,13 @@ impl SkillEffect for NengLiangShouHengSkillEffect {
 pub struct BingTianXueDiSkillEffect;
 impl SkillEffect for BingTianXueDiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BingTianXueDiSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         let countered_name = ctx.get_countered_skill_spec(attacker_idx).map(|s| s.name);
         if let Some(name) = countered_name {
-            ctx.add_skill_cost_delta(ctx.opponent_index(attacker_idx), &name, 3);
+            ctx.add_skill_cost_delta(ctx.opponent_index(attacker_idx), &name, damage_core::balance::Integer::BingTianXueDiSkillEffectApplyOnCounterSuccessAddSkillCostDelta1.get(3));
         }
     }
 }
@@ -488,11 +488,11 @@ impl SkillEffect for BingTianXueDiSkillEffect {
 pub struct ShuiHuanSkillEffect;
 impl SkillEffect for ShuiHuanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.60);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ShuiHuanSkillEffectApplyStatusEffectFactor1.get(0.60));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_trait_buff(attacker_idx, "costReduction", 2);
+        ctx.add_trait_buff(attacker_idx, "costReduction", damage_core::balance::Integer::ShuiHuanSkillEffectApplyOnCounterSuccessAmount1.get(2));
     }
 }
 
@@ -505,11 +505,11 @@ impl SkillEffect for ShuiHuanSkillEffect {
 pub struct BiLeiSkillEffect;
 impl SkillEffect for BiLeiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.90);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::BiLeiSkillEffectApplyStatusEffectFactor1.get(0.90));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.reduce_defense_skill_cooldowns(attacker_idx, 1);
+        ctx.reduce_defense_skill_cooldowns(attacker_idx, damage_core::balance::Integer::PvpBiLeiSkillEffectApplyOnCounterSuccess1.get(1));
         ctx.set_defense_override_next_turn(attacker_idx);
     }
 }
@@ -518,11 +518,11 @@ impl SkillEffect for BiLeiSkillEffect {
 pub struct YouXiaoYuFangSkillEffect;
 impl SkillEffect for YouXiaoYuFangSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.50);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::YouXiaoYuFangSkillEffectApplyStatusEffectFactor1.get(0.50));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_priority_delta(attacker_idx, 1);
+        ctx.set_priority_delta(attacker_idx, damage_core::balance::Integer::PvpYouXiaoYuFangSkillEffectApplyOnCounterSuccess1.get(1));
     }
 }
 
@@ -530,7 +530,7 @@ impl SkillEffect for YouXiaoYuFangSkillEffect {
 pub struct XueQiSkillEffect;
 impl SkillEffect for XueQiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.60);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XueQiSkillEffectApplyStatusEffectFactor1.get(0.60));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -542,7 +542,7 @@ impl SkillEffect for XueQiSkillEffect {
 pub struct JiZhongSkillEffect;
 impl SkillEffect for JiZhongSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::JiZhongSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -554,11 +554,11 @@ impl SkillEffect for JiZhongSkillEffect {
 pub struct YuYiBiHuSkillEffect;
 impl SkillEffect for YuYiBiHuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::YuYiBiHuSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_trait_buff(attacker_idx, "hitCount", 2);
+        ctx.add_trait_buff(attacker_idx, "hitCount", damage_core::balance::Integer::YuYiBiHuSkillEffectApplyOnCounterSuccessAmount1.get(2));
     }
 }
 
@@ -570,11 +570,11 @@ impl SkillEffect for YuYiBiHuSkillEffect {
 pub struct DianCiPianZhuanSkillEffect;
 impl SkillEffect for DianCiPianZhuanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::DianCiPianZhuanSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_skill_usage_bonus_next_turn(attacker_idx, 1);
+        ctx.add_skill_usage_bonus_next_turn(attacker_idx, damage_core::balance::Integer::PvpDianCiPianZhuanSkillEffectApplyOnCounterSuccess1.get(1));
     }
 }
 
@@ -585,7 +585,7 @@ impl SkillEffect for DianCiPianZhuanSkillEffect {
 pub struct LongXueSkillEffect;
 impl SkillEffect for LongXueSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::LongXueSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -601,7 +601,7 @@ impl SkillEffect for LongXueSkillEffect {
 pub struct XiaTuiSkillEffect;
 impl SkillEffect for XiaTuiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.60);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::XiaTuiSkillEffectApplyStatusEffectFactor1.get(0.60));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -613,7 +613,7 @@ impl SkillEffect for XiaTuiSkillEffect {
 pub struct PaoMoHuanYingSkillEffect;
 impl SkillEffect for PaoMoHuanYingSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::PaoMoHuanYingSkillEffectApplyStatusEffectFactor1.get(0.80));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -630,11 +630,11 @@ impl SkillEffect for PaoMoHuanYingSkillEffect {
 pub struct WuWeiZhiXinSkillEffect;
 impl SkillEffect for WuWeiZhiXinSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 1.0);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::PvpWuWeiZhiXinSkillEffectApplyStatusEffect1.get(1.0));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_skill_cost_delta(attacker_idx, &skill.name, 2);
+        ctx.add_skill_cost_delta(attacker_idx, &skill.name, damage_core::balance::Integer::WuWeiZhiXinSkillEffectApplyOnCounterSuccessAddSkillCostDelta1.get(2));
         ctx.set_reduction_to_heal(attacker_idx);
     }
 }
@@ -650,7 +650,7 @@ impl SkillEffect for WuWeiZhiXinSkillEffect {
 pub struct JingXiangFanSheSkillEffect;
 impl SkillEffect for JingXiangFanSheSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.70);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::JingXiangFanSheSkillEffectApplyStatusEffectFactor1.get(0.70));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -678,7 +678,7 @@ impl SkillEffect for JingXiangFanSheSkillEffect {
 pub struct TingQiaoSkillEffect;
 impl SkillEffect for TingQiaoSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.60);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::TingQiaoSkillEffectApplyStatusEffectFactor1.get(0.60));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -701,7 +701,7 @@ impl SkillEffect for YingMenSkillEffect {
     fn apply_status_effect(&self, _ctx: &mut dyn EffectContext, _attacker_idx: usize, _skill: &BattleSkillSpec) {}
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_counter_damage_on_hit(attacker_idx, 90, "fighting", "physical");
+        ctx.set_counter_damage_on_hit(attacker_idx, damage_core::balance::Integer::YingMenSkillEffectApplyOnCounterSuccessAmount1.get(90), "fighting", "physical");
     }
 
     fn counter_success_interrupts(&self) -> bool {
@@ -718,7 +718,7 @@ impl SkillEffect for YingMenSkillEffect {
 pub struct ShiTongSkillEffect;
 impl SkillEffect for ShiTongSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        reduce(ctx, attacker_idx, 0.80);
+        reduce(ctx, attacker_idx, damage_core::balance::Ratio::ShiTongSkillEffectApplyStatusEffectFactor1.get(0.80));
         ctx.add_active_skill_mark(attacker_idx, "嗜痛");
     }
 
@@ -750,11 +750,11 @@ impl SkillEffect for ShiTongSkillEffect {
 pub struct JuDuSkillEffect;
 impl SkillEffect for JuDuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Poison, 3);
+        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Poison, damage_core::balance::Integer::JuDuSkillEffectApplyStatusEffectAddStatus1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Poison, 5);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::JuDuSkillEffectApplyOnCounterSuccessAddStatus1.get(5));
     }
 }
 
@@ -762,11 +762,11 @@ impl SkillEffect for JuDuSkillEffect {
 pub struct BingDianSkillEffect;
 impl SkillEffect for BingDianSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Freeze, 5);
+        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Freeze, damage_core::balance::Integer::BingDianSkillEffectApplyStatusEffectAddStatus1.get(5));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 5);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::BingDianSkillEffectApplyOnCounterSuccessAddStatus1.get(5));
     }
 }
 
@@ -774,11 +774,11 @@ impl SkillEffect for BingDianSkillEffect {
 pub struct TianHuoSkillEffect;
 impl SkillEffect for TianHuoSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Burn, 10);
+        ctx.add_status(ctx.opponent_index(attacker_idx), StatusType::Burn, damage_core::balance::Integer::TianHuoSkillEffectApplyStatusEffectAddStatus1.get(10));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Burn, 20);
+        ctx.add_status(defender_idx, StatusType::Burn, damage_core::balance::Integer::TianHuoSkillEffectApplyOnCounterSuccessAddStatus1.get(20));
     }
 }
 
@@ -786,7 +786,7 @@ impl SkillEffect for TianHuoSkillEffect {
 pub struct ErLvBeiFanSkillEffect;
 impl SkillEffect for ErLvBeiFanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_mark(ctx.opponent_index(attacker_idx), MarkType::Meteor, 3);
+        ctx.add_mark(ctx.opponent_index(attacker_idx), MarkType::Meteor, damage_core::balance::Integer::ErLvBeiFanSkillEffectApplyStatusEffectAddMark1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -802,12 +802,12 @@ impl SkillEffect for ErLvBeiFanSkillEffect {
 pub struct YingJiFanYingSkillEffect;
 impl SkillEffect for YingJiFanYingSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        let heal = (ctx.get_max_hp(attacker_idx) as f64 * 0.25).floor() as i32;
+        let heal = (ctx.get_max_hp(attacker_idx) as f64 * damage_core::balance::Ratio::YingJiFanYingSkillEffectApplyStatusEffectFactor1.get(0.25)).floor() as i32;
         ctx.heal(attacker_idx, heal);
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        let heal = (ctx.get_max_hp(attacker_idx) as f64 * 0.25).floor() as i32;
+        let heal = (ctx.get_max_hp(attacker_idx) as f64 * damage_core::balance::Ratio::YingJiFanYingSkillEffectApplyOnCounterSuccessFactor1.get(0.25)).floor() as i32;
         ctx.heal(attacker_idx, heal);
     }
 }
@@ -816,11 +816,11 @@ impl SkillEffect for YingJiFanYingSkillEffect {
 pub struct KuaiSuYiDongSkillEffect;
 impl SkillEffect for KuaiSuYiDongSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "speed", 8);
+        ctx.apply_buff(attacker_idx, "speed", damage_core::balance::Integer::KuaiSuYiDongSkillEffectApplyStatusEffectApplyBuff1.get(8));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "speed", 8);
+        ctx.apply_buff(attacker_idx, "speed", damage_core::balance::Integer::KuaiSuYiDongSkillEffectApplyOnCounterSuccessApplyBuff1.get(8));
     }
 }
 
@@ -828,11 +828,11 @@ impl SkillEffect for KuaiSuYiDongSkillEffect {
 pub struct EZuoJuSkillEffect;
 impl SkillEffect for EZuoJuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.lose_energy(ctx.opponent_index(attacker_idx), 3);
+        ctx.lose_energy(ctx.opponent_index(attacker_idx), damage_core::balance::Integer::EZuoJuSkillEffectApplyStatusEffectLoseEnergy1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.lose_energy(defender_idx, 3);
+        ctx.lose_energy(defender_idx, damage_core::balance::Integer::EZuoJuSkillEffectApplyOnCounterSuccessLoseEnergy1.get(3));
     }
 }
 
@@ -846,7 +846,7 @@ impl SkillEffect for EYiLiKaiSkillEffect {
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "attackCostIncrease", 4);
+        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "attackCostIncrease", damage_core::balance::Integer::EYiLiKaiSkillEffectApplyOnCounterSuccessAmount1.get(4));
     }
 }
 
@@ -854,12 +854,12 @@ impl SkillEffect for EYiLiKaiSkillEffect {
 pub struct YaoLanQuSkillEffect;
 impl SkillEffect for YaoLanQuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "costIncrease", 3);
+        ctx.add_trait_buff(ctx.opponent_index(attacker_idx), "costIncrease", damage_core::balance::Integer::YaoLanQuSkillEffectApplyStatusEffectAmount1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         // 打断经 counter_success_interrupts；此处补「下回合眩晕」
-        ctx.add_status(defender_idx, StatusType::Stun, 1);
+        ctx.add_status(defender_idx, StatusType::Stun, damage_core::balance::Integer::YaoLanQuSkillEffectApplyOnCounterSuccessAddStatus1.get(1));
     }
 
     fn counter_success_interrupts(&self) -> bool {
@@ -872,11 +872,11 @@ impl SkillEffect for YaoLanQuSkillEffect {
 pub struct FangQingSkillEffect;
 impl SkillEffect for FangQingSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_power_percent_buff(attacker_idx, 10, Some("light"), 5, true);
+        ctx.apply_power_percent_buff(attacker_idx, damage_core::balance::Integer::FangQingSkillEffectApplyStatusEffectApplyPowerPercentBuff1.get(10), Some("light"), damage_core::balance::Integer::FangQingSkillEffectApplyStatusEffectApplyPowerPercentBuff2.get(5), true);
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_power_percent_buff(attacker_idx, 10, Some("light"), 5, true);
+        ctx.apply_power_percent_buff(attacker_idx, damage_core::balance::Integer::FangQingSkillEffectApplyOnCounterSuccessApplyPowerPercentBuff1.get(10), Some("light"), damage_core::balance::Integer::FangQingSkillEffectApplyOnCounterSuccessApplyPowerPercentBuff2.get(5), true);
     }
 }
 
@@ -884,11 +884,11 @@ impl SkillEffect for FangQingSkillEffect {
 pub struct ShengKaiSkillEffect;
 impl SkillEffect for ShengKaiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "power", 3);
+        ctx.apply_buff(attacker_idx, "power", damage_core::balance::Integer::ShengKaiSkillEffectApplyStatusEffectApplyBuff1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "power", 3);
+        ctx.apply_buff(attacker_idx, "power", damage_core::balance::Integer::ShengKaiSkillEffectApplyOnCounterSuccessApplyBuff1.get(3));
     }
 }
 
@@ -896,11 +896,11 @@ impl SkillEffect for ShengKaiSkillEffect {
 pub struct ReShenSkillEffect;
 impl SkillEffect for ReShenSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.set_next_attack_power_multiplier(attacker_idx, 2.0);
+        ctx.set_next_attack_power_multiplier(attacker_idx, damage_core::balance::Ratio::ReShenSkillEffectApplyStatusEffectFactor1.get(2.0));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_next_attack_power_multiplier(attacker_idx, 4.0);
+        ctx.set_next_attack_power_multiplier(attacker_idx, damage_core::balance::Ratio::ReShenSkillEffectApplyOnCounterSuccessFactor1.get(4.0));
     }
 }
 
@@ -908,8 +908,8 @@ impl SkillEffect for ReShenSkillEffect {
 pub struct NiJiangKaiJiaSkillEffect;
 impl SkillEffect for NiJiangKaiJiaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "attack", 6);
-        ctx.apply_buff(attacker_idx, "defense", 6);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::NiJiangKaiJiaSkillEffectApplyStatusEffectApplyBuff1.get(6));
+        ctx.apply_buff(attacker_idx, "defense", damage_core::balance::Integer::NiJiangKaiJiaSkillEffectApplyStatusEffectApplyBuff2.get(6));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
@@ -951,9 +951,9 @@ impl SkillEffect for ShunJianLingDuSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         let enemy = ctx.opponent_index(attacker_idx);
         if ctx.get_countered_skill_spec(attacker_idx).is_some() {
-            ctx.add_trait_buff(enemy, "costIncrease", 3);
+            ctx.add_trait_buff(enemy, "costIncrease", damage_core::balance::Integer::ShunJianLingDuSkillEffectApplyStatusEffectAmount1.get(3));
         } else {
-            ctx.add_trait_buff(enemy, "selectedSkillCostIncrease", 3);
+            ctx.add_trait_buff(enemy, "selectedSkillCostIncrease", damage_core::balance::Integer::ShunJianLingDuSkillEffectApplyStatusEffectAmount2.get(3));
         }
     }
 }
@@ -963,12 +963,12 @@ pub struct PoZhanSkillEffect;
 impl SkillEffect for PoZhanSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         let enemy = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(enemy, "defense", -7);
-        ctx.apply_buff(enemy, "magicDefense", -7);
+        ctx.apply_buff(enemy, "defense", -damage_core::balance::Integer::PoZhanSkillEffectApplyStatusEffectApplyBuff1.get(7));
+        ctx.apply_buff(enemy, "magicDefense", -damage_core::balance::Integer::PoZhanSkillEffectApplyStatusEffectApplyBuff2.get(7));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(attacker_idx, "attack", 7);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::PoZhanSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
     }
 }
 
@@ -979,12 +979,12 @@ pub struct PoFangSkillEffect;
 impl SkillEffect for PoFangSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         let enemy = ctx.opponent_index(attacker_idx);
-        ctx.apply_buff(enemy, "defense", -8);
-        ctx.apply_buff(enemy, "magicDefense", -8);
+        ctx.apply_buff(enemy, "defense", -damage_core::balance::Integer::PoFangSkillEffectApplyStatusEffectApplyBuff1.get(8));
+        ctx.apply_buff(enemy, "magicDefense", -damage_core::balance::Integer::PoFangSkillEffectApplyStatusEffectApplyBuff2.get(8));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_countered_skill_cooldown(attacker_idx, 2);
+        ctx.set_countered_skill_cooldown(attacker_idx, damage_core::balance::Integer::PoFangSkillEffectApplyOnCounterSuccessAmount1.get(2));
     }
 }
 
@@ -998,12 +998,12 @@ impl SkillEffect for AnXiangCaoZuoSkillEffect {
             // 应对分支：改为敌方 -120%
             let enemy = ctx.opponent_index(attacker_idx);
             for stat in ["attack", "magicAttack", "defense", "magicDefense"] {
-                ctx.apply_buff(enemy, stat, -12);
+                ctx.apply_buff(enemy, stat, -damage_core::balance::Integer::AnXiangCaoZuoSkillEffectApplyStatusEffectApplyBuff1.get(12));
             }
             return;
         }
         for stat in ["attack", "magicAttack", "defense", "magicDefense"] {
-            ctx.apply_buff(attacker_idx, stat, -5);
+            ctx.apply_buff(attacker_idx, stat, -damage_core::balance::Integer::AnXiangCaoZuoSkillEffectApplyStatusEffectApplyBuff2.get(5));
         }
     }
 }
@@ -1012,11 +1012,11 @@ impl SkillEffect for AnXiangCaoZuoSkillEffect {
 pub struct YuBeiShiSkillEffect;
 impl SkillEffect for YuBeiShiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.apply_buff(attacker_idx, "attack", 8);
+        ctx.apply_buff(attacker_idx, "attack", damage_core::balance::Integer::YuBeiShiSkillEffectApplyStatusEffectApplyBuff1.get(8));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(defender_idx, "defense", -8);
+        ctx.apply_buff(defender_idx, "defense", -damage_core::balance::Integer::YuBeiShiSkillEffectApplyOnCounterSuccessApplyBuff1.get(8));
     }
 }
 
@@ -1024,12 +1024,12 @@ impl SkillEffect for YuBeiShiSkillEffect {
 pub struct MaBiSkillEffect;
 impl SkillEffect for MaBiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.set_priority_delta(ctx.opponent_index(attacker_idx), -1);
+        ctx.set_priority_delta(ctx.opponent_index(attacker_idx), -damage_core::balance::Integer::PvpMaBiSkillEffectApplyStatusEffect1.get(1));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(defender_idx, "attack", -7);
-        ctx.apply_buff(defender_idx, "magicAttack", -7);
+        ctx.apply_buff(defender_idx, "attack", -damage_core::balance::Integer::MaBiSkillEffectApplyOnCounterSuccessApplyBuff1.get(7));
+        ctx.apply_buff(defender_idx, "magicAttack", -damage_core::balance::Integer::MaBiSkillEffectApplyOnCounterSuccessApplyBuff2.get(7));
     }
 }
 
@@ -1037,12 +1037,12 @@ impl SkillEffect for MaBiSkillEffect {
 pub struct LiuShaSkillEffect;
 impl SkillEffect for LiuShaSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.set_switch_lock(ctx.opponent_index(attacker_idx), 3);
+        ctx.set_switch_lock(ctx.opponent_index(attacker_idx), damage_core::balance::Integer::LiuShaSkillEffectApplyStatusEffectSetSwitchLock1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.apply_buff(defender_idx, "defense", -6);
-        ctx.apply_buff(defender_idx, "magicDefense", -6);
+        ctx.apply_buff(defender_idx, "defense", -damage_core::balance::Integer::LiuShaSkillEffectApplyOnCounterSuccessApplyBuff1.get(6));
+        ctx.apply_buff(defender_idx, "magicDefense", -damage_core::balance::Integer::LiuShaSkillEffectApplyOnCounterSuccessApplyBuff2.get(6));
     }
 }
 
@@ -1051,14 +1051,14 @@ pub struct LianDongZhuangZhiSkillEffect;
 impl SkillEffect for LianDongZhuangZhiSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         let enemy = ctx.opponent_index(attacker_idx);
-        ctx.add_skill_power_delta_to_all(attacker_idx, 20);
-        ctx.add_skill_power_delta_to_all(enemy, 20);
+        ctx.add_skill_power_delta_to_all(attacker_idx, damage_core::balance::Integer::LianDongZhuangZhiSkillEffectApplyStatusEffectAddSkillPowerDeltaToAll1.get(20));
+        ctx.add_skill_power_delta_to_all(enemy, damage_core::balance::Integer::LianDongZhuangZhiSkillEffectApplyStatusEffectAddSkillPowerDeltaToAll2.get(20));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
         let enemy = ctx.opponent_index(attacker_idx);
-        ctx.add_skill_power_delta_to_all(attacker_idx, 10);
-        ctx.add_skill_power_delta_to_all(enemy, 10);
+        ctx.add_skill_power_delta_to_all(attacker_idx, damage_core::balance::Integer::LianDongZhuangZhiSkillEffectApplyOnCounterSuccessAddSkillPowerDeltaToAll1.get(10));
+        ctx.add_skill_power_delta_to_all(enemy, damage_core::balance::Integer::LianDongZhuangZhiSkillEffectApplyOnCounterSuccessAddSkillPowerDeltaToAll2.get(10));
     }
 }
 
@@ -1073,11 +1073,11 @@ impl SkillEffect for LianDongZhuangZhiSkillEffect {
 pub struct FangXiangYouYinSkillEffect;
 impl SkillEffect for FangXiangYouYinSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
-        ctx.add_trait_buff(attacker_idx, "hitCount", 2);
+        ctx.add_trait_buff(attacker_idx, "hitCount", damage_core::balance::Integer::FangXiangYouYinSkillEffectApplyStatusEffectAmount1.get(2));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, _attacker_idx: usize, defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.add_status(defender_idx, StatusType::Stun, 1);
+        ctx.add_status(defender_idx, StatusType::Stun, damage_core::balance::Integer::FangXiangYouYinSkillEffectApplyOnCounterSuccessAddStatus1.get(1));
     }
 
     fn counter_success_interrupts(&self) -> bool {
@@ -1093,11 +1093,11 @@ pub struct ZhongJinShuFenChenSkillEffect;
 impl SkillEffect for ZhongJinShuFenChenSkillEffect {
     fn apply_status_effect(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _skill: &BattleSkillSpec) {
         // 应对分支单独在 apply_on_counter_success 追加到 6 层（此处先写 3）
-        ctx.set_additional_status_on_hit_for_attack_skills(attacker_idx, "poison", 3);
+        ctx.set_additional_status_on_hit_for_attack_skills(attacker_idx, "poison", damage_core::balance::Integer::ZhongJinShuFenChenSkillEffectApplyStatusEffectAmount1.get(3));
     }
 
     fn apply_on_counter_success(&self, ctx: &mut dyn EffectContext, attacker_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _result: &crate::models::damage_result::DamageResult) {
-        ctx.set_additional_status_on_hit_for_attack_skills(attacker_idx, "poison", 6);
+        ctx.set_additional_status_on_hit_for_attack_skills(attacker_idx, "poison", damage_core::balance::Integer::ZhongJinShuFenChenSkillEffectApplyOnCounterSuccessAmount1.get(6));
     }
 }
 

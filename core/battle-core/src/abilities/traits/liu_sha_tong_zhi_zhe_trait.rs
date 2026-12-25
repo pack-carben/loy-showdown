@@ -16,7 +16,7 @@ impl Trait for LiuShaTongZhiZheTrait {
         // 故换算为 50/base_speed，最终速度 = base_speed + 50；
         // speed.max(1) 兜底避免基础速度为 0 时除零。
         if stat == "speed" && state.weather == Weather::Sandstorm {
-            50.0 / pet.spec.stats.speed.max(1) as f64
+            damage_core::balance::Ratio::PvpLiuShaTongZhiZheTraitGetConditionalStatBonusWithState1.get(50.0) / pet.spec.stats.speed.max(1) as f64
         } else {
             0.0
         }

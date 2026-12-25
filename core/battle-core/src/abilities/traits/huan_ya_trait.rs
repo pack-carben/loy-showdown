@@ -49,7 +49,7 @@ impl Trait for HuanYaTrait {
         }
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0);
         if stacks > 0 {
-            Self::BONUS
+            damage_core::balance::Ratio::HuanYaTraitBonus.get(Self::BONUS)
         } else {
             0.0
         }

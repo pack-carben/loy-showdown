@@ -26,7 +26,7 @@ impl SkillEffect for ZhiReBoDongSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Burn, 4);
+        ctx.add_status(defender_idx, StatusType::Burn, damage_core::balance::Integer::ZhiReBoDongSkillEffectApplyAfterDamageAddStatus1.get(4));
     }
 
     fn apply_on_counter_success(
@@ -38,7 +38,7 @@ impl SkillEffect for ZhiReBoDongSkillEffect {
         _result: &DamageResult,
     ) {
         // 「赋予灼烧翻倍」：基础 4 层之外再施加 4 层（合计 8 层），不翻倍目标原有层数。
-        ctx.add_status(defender_idx, StatusType::Burn, 4);
+        ctx.add_status(defender_idx, StatusType::Burn, damage_core::balance::Integer::ZhiReBoDongSkillEffectApplyOnCounterSuccessAddStatus1.get(4));
     }
 
     /// 官方文本「本次技能威力…翻倍」：+100% 走引擎 power_percent_delta 通道
@@ -49,7 +49,7 @@ impl SkillEffect for ZhiReBoDongSkillEffect {
         _attacker_idx: usize,
         _skill: &BattleSkillSpec,
     ) -> f64 {
-        1.0
+        damage_core::balance::Ratio::PvpZhiReBoDongSkillEffectGetCounterSuccessPowerPercentDelta1.get(1.0)
     }
 }
 

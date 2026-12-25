@@ -32,7 +32,7 @@ impl SkillEffect for DuNangSkillEffect {
         if ctx.get_countered_skill_spec(attacker_idx).is_some() {
             return;
         }
-        ctx.add_status(defender_idx, StatusType::Poison, 2);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::DuNangSkillEffectApplyAfterDamageAddStatus1.get(2));
     }
 
     fn apply_on_counter_success(
@@ -43,7 +43,7 @@ impl SkillEffect for DuNangSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Poison, 6);
+        ctx.add_status(defender_idx, StatusType::Poison, damage_core::balance::Integer::DuNangSkillEffectApplyOnCounterSuccessAddStatus1.get(6));
     }
 }
 

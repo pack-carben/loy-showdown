@@ -45,7 +45,7 @@ impl Trait for ShengLongDeShouHuTrait {
         // 不读事件计数（那时特性还是心愿，通知通道收不到），直接按当前战斗内
         // 有效等级与静态等级的差算；`battle_level()` 已钳 [1, 99]。
         let gained = (pet.battle_level() - pet.spec.level).max(0);
-        Self::ATK_PER_LEVEL * gained as f64
+        damage_core::balance::Ratio::ShengLongDeShouHuTraitAtkPerLevel.get(Self::ATK_PER_LEVEL) * gained as f64
     }
 
     fn get_incoming_damage_modifier(
@@ -57,10 +57,10 @@ impl Trait for ShengLongDeShouHuTrait {
         _effective_cost: i32,
     ) -> f64 {
         let pet = state.sides[defender_idx].current_pet();
-        if pet.battle_level() < Self::FRAGILE_LEVEL_THRESHOLD {
-            Self::FRAGILE_MULTIPLIER
+        if pet.battle_level() < damage_core::balance::Integer::ShengLongDeShouHuTraitFragileLevelThreshold.get(Self::FRAGILE_LEVEL_THRESHOLD) {
+            damage_core::balance::Ratio::ShengLongDeShouHuTraitFragileMultiplier.get(Self::FRAGILE_MULTIPLIER)
         } else {
-            1.0
+            damage_core::balance::Ratio::PvpShengLongDeShouHuTraitGetIncomingDamageModifier1.get(1.0)
         }
     }
 }

@@ -24,7 +24,7 @@ impl SkillEffect for HanChaoSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 1);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::HanChaoSkillEffectApplyAfterDamageAddStatus1.get(1));
     }
 
     fn apply_on_counter_success(
@@ -35,7 +35,7 @@ impl SkillEffect for HanChaoSkillEffect {
         _skill: &BattleSkillSpec,
         _result: &DamageResult,
     ) {
-        ctx.add_status(defender_idx, StatusType::Freeze, 4);
+        ctx.add_status(defender_idx, StatusType::Freeze, damage_core::balance::Integer::HanChaoSkillEffectApplyOnCounterSuccessAddStatus1.get(4));
     }
 }
 

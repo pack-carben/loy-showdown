@@ -31,7 +31,7 @@ impl Trait for WangZiDeNuoYanTrait {
         }
         ctx.add_trait_buff(side_idx, Self::GAIN_TURN_KEY, turn);
         let current = ctx.get_trait_buff_stacks(side_idx, Self::COST_KEY);
-        ctx.add_trait_buff(side_idx, Self::COST_KEY, current + 1);
+        ctx.add_trait_buff(side_idx, Self::COST_KEY, current + damage_core::balance::Integer::PvpWangZiDeNuoYanTraitOnStatBuffGained1.get(1));
         ctx.add_log("    [王子的诺言] 获得增益 → 全技能能耗 -1".to_string());
     }
 
@@ -51,7 +51,7 @@ impl Trait for WangZiDeNuoYanTrait {
         }
         ctx.add_trait_buff(side_idx, Self::LOSS_TURN_KEY, turn);
         let current = ctx.get_trait_buff_stacks(side_idx, Self::COST_KEY);
-        ctx.add_trait_buff(side_idx, Self::COST_KEY, current - 1);
+        ctx.add_trait_buff(side_idx, Self::COST_KEY, current - damage_core::balance::Integer::PromiseCostStep.get(1));
         ctx.add_log("    [王子的诺言] 获得减益 → 全技能能耗 +1".to_string());
     }
 }

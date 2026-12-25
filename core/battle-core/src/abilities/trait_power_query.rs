@@ -413,7 +413,7 @@ pub(crate) fn make_pet(
             id: id.to_string(),
             name: id.to_string(),
             types: types.to_vec(),
-            level: 60,
+            level: damage_core::balance::Integer::PvpLevel.get(60),
             trait_name: trait_name.map(str::to_string),
             skills,
             ..Default::default()
@@ -421,8 +421,8 @@ pub(crate) fn make_pet(
         instance_id: 0,
         max_hp: 100,
         current_hp: 100,
-        energy: 10,
-        energy_cap: 10,
+        energy: damage_core::balance::Integer::EnergyInitial.get(10),
+        energy_cap: damage_core::balance::Integer::EnergyCapacity.get(10),
         ..Default::default()
     }
 }

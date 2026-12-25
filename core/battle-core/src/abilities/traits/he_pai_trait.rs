@@ -46,7 +46,7 @@ impl Trait for HePaiTrait {
         ctx.add_log(format!(
             "    [合拍] 与敌方技能 {} 项相同 → 物攻/物防永久 +{}%",
             matches,
-            matches * 10
+            matches * damage_core::balance::Integer::PvpHePaiTraitOnTurnEnd1.get(10)
         ));
     }
 
@@ -61,7 +61,7 @@ impl Trait for HePaiTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::KEY).copied().unwrap_or(0).max(0);
-        Self::STAT_BONUS_PER_MATCH * stacks as f64
+        damage_core::balance::Ratio::HePaiTraitStatBonusPerMatch.get(Self::STAT_BONUS_PER_MATCH) * stacks as f64
     }
 }
 

@@ -8,6 +8,6 @@ impl PanGenMuTrait {
     pub const INITIAL_HP_PERCENT: f64 = 0.10;
 }
 impl Trait for PanGenMuTrait {
-    fn initial_hp_percent(&self) -> f64 { Self::INITIAL_HP_PERCENT }
+    fn initial_hp_percent(&self) -> f64 { damage_core::balance::Ratio::PanGenMuTraitInitialHpPercent.get(Self::INITIAL_HP_PERCENT) }
     fn on_ally_after_skill_damage(&self, _ctx: &mut dyn EffectContext, _ally_idx: usize, _my_idx: usize, _defender_idx: usize, _skill: &BattleSkillSpec, _type_modifier: f64) {}
 }

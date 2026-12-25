@@ -21,7 +21,7 @@ impl Trait for BeiMinTrait {
     fn rule_capabilities(&self) -> Vec<RuleCapability> {
         vec![RuleCapability::StatScaling {
             resource: "ally_fainted".to_string(),
-            per_stack: Self::PER_FAINTED_BONUS_RATE,
+            per_stack: damage_core::balance::Ratio::BeiMinTraitPerFaintedBonusRate.get(Self::PER_FAINTED_BONUS_RATE),
             channels: vec!["attack".to_string()],
             at_start: "late_game".to_string(),
         }]
@@ -38,7 +38,7 @@ impl Trait for BeiMinTrait {
             return 0.0;
         }
         let fainted_count = state.sides[side_idx].pets.iter().filter(|p| p.fainted).count();
-        Self::PER_FAINTED_BONUS_RATE * fainted_count as f64
+        damage_core::balance::Ratio::BeiMinTraitPerFaintedBonusRate.get(Self::PER_FAINTED_BONUS_RATE) * fainted_count as f64
     }
 }
 

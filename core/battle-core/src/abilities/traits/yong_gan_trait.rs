@@ -24,9 +24,9 @@ impl Trait for YongGanTrait {
         // 仅当技能"原始"能耗 > 3 时生效。
         // 判的是 skill.energyCost（原始基础能耗），而非 effectiveCost，
         // 因此不受浸润/湿润印记等能耗减免影响。
-        if skill.energy_cost <= 3 {
+        if skill.energy_cost <= damage_core::balance::Integer::YongGanTraitGetPowerModifierAmount1.get(3) {
             return 0.0;
         }
-        Self::POWER_BONUS
+        damage_core::balance::Ratio::YongGanTraitPowerBonus.get(Self::POWER_BONUS)
     }
 }

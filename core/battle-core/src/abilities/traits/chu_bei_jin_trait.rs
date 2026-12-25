@@ -45,7 +45,7 @@ impl Trait for ChuBeiJinTrait {
             return;
         }
         let pending = ctx.get_trait_buff_stacks(side_idx, Self::PENDING_KEY);
-        ctx.add_trait_buff(side_idx, Self::PENDING_KEY, pending + 1);
+        ctx.add_trait_buff(side_idx, Self::PENDING_KEY, pending + damage_core::balance::Integer::PvpChuBeiJinTraitOnSelfSkillUsed1.get(1));
     }
 
     fn on_turn_end(&self, ctx: &mut dyn EffectContext, side_idx: usize) {
@@ -54,13 +54,13 @@ impl Trait for ChuBeiJinTrait {
             return;
         }
         let stacks = (ctx.get_trait_buff_stacks(side_idx, Self::BUFF_KEY) + pending)
-            .min(Self::MAX_STACKS);
+            .min(damage_core::balance::Integer::ChuBeiJinTraitMaxStacks.get(Self::MAX_STACKS));
         ctx.add_trait_buff(side_idx, Self::BUFF_KEY, stacks);
         ctx.add_trait_buff(side_idx, Self::PENDING_KEY, 0);
         ctx.add_log(format!(
             "  [储备金] 本回合聚能×{pending} → 物攻+{}%（累计+{}%）",
-            pending as i32 * 50,
-            stacks * 50
+            pending as i32 * damage_core::balance::Integer::ReservePerStack.get(50),
+            stacks * damage_core::balance::Integer::ReservePerStack.get(50)
         ));
     }
 
@@ -70,7 +70,7 @@ impl Trait for ChuBeiJinTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::BUFF_KEY).copied().unwrap_or(0).max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ChuBeiJinTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 
     fn get_passive_bonus_label(
@@ -83,7 +83,7 @@ impl Trait for ChuBeiJinTrait {
         if stacks <= 0 {
             return None;
         }
-        Some(format!("物攻+{}%（聚能×{stacks}）", stacks * 50))
+        Some(format!("物攻+{}%（聚能×{stacks}）", stacks * damage_core::balance::Integer::ReservePerStack.get(50)))
     }
 }
 

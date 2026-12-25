@@ -15,7 +15,7 @@ impl Trait for MoBiWuSiTrait {
             return;
         }
         let before = ctx.get_energy(side_idx);
-        ctx.gain_energy(side_idx, Self::ENERGY_GAIN);
+        ctx.gain_energy(side_idx, damage_core::balance::Integer::MoBiWuSiTraitEnergyGain.get(Self::ENERGY_GAIN));
         let gained = ctx.get_energy(side_idx) - before;
         if gained > 0 {
             ctx.add_log(format!("    [莫比乌斯] 能量耗尽，回复 {} 能量", gained));

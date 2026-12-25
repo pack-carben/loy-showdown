@@ -43,8 +43,8 @@ impl Trait for ZhengQiGeMingTrait {
                     "    [蒸汽革命] {} 入场，按己方 {} 次火系技能获得威力+{}、物防+{}%",
                     name,
                     fire_count,
-                    fire_count * Self::POWER_BONUS_PER_STACK,
-                    fire_count * 5
+                    fire_count * damage_core::balance::Integer::ZhengQiGeMingTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK),
+                    fire_count * damage_core::balance::Integer::SteamFireBonus.get(5)
                 ));
             }
         }
@@ -62,7 +62,7 @@ impl Trait for ZhengQiGeMingTrait {
             .get(Self::STACKS_KEY)
             .copied()
             .unwrap_or(0);
-        stacks * Self::POWER_BONUS_PER_STACK
+        stacks * damage_core::balance::Integer::ZhengQiGeMingTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK)
     }
 
     fn get_conditional_stat_bonus_with_state(
@@ -76,7 +76,7 @@ impl Trait for ZhengQiGeMingTrait {
             return 0.0;
         }
         let stacks = pet.trait_buffs.get(Self::STACKS_KEY).copied().unwrap_or(0);
-        stacks as f64 * Self::DEFENSE_BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::ZhengQiGeMingTraitDefenseBonusPerStack.get(Self::DEFENSE_BONUS_PER_STACK)
     }
 
     fn get_passive_bonus_label(
@@ -94,8 +94,8 @@ impl Trait for ZhengQiGeMingTrait {
         if stacks > 0 {
             Some(format!(
                 "威力+{}、物防+{}%",
-                stacks * Self::POWER_BONUS_PER_STACK,
-                stacks * 5
+                stacks * damage_core::balance::Integer::ZhengQiGeMingTraitPowerBonusPerStack.get(Self::POWER_BONUS_PER_STACK),
+                stacks * damage_core::balance::Integer::SteamFireBonus.get(5)
             ))
         } else {
             None

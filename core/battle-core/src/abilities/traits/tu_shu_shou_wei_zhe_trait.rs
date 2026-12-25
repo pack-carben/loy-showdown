@@ -19,7 +19,7 @@ impl TuShuShouWeiZheTrait {
 
 impl Trait for TuShuShouWeiZheTrait {
     fn on_switch_in(&self, ctx: &mut dyn EffectContext, side_idx: usize, _pet_idx: usize, _entry_type: EntryType) {
-        if ctx.get_lives(side_idx) != 1 {
+        if ctx.get_lives(side_idx) != damage_core::balance::Integer::PvpTuShuShouWeiZheTraitOnSwitchIn1.get(1) {
             return;
         }
         ctx.add_trait_buff(side_idx, Self::BUFF_KEY, 1);
@@ -36,6 +36,6 @@ impl Trait for TuShuShouWeiZheTrait {
             .copied()
             .unwrap_or(0)
             .max(0);
-        stacks as f64 * Self::BONUS_PER_STACK
+        stacks as f64 * damage_core::balance::Ratio::TuShuShouWeiZheTraitBonusPerStack.get(Self::BONUS_PER_STACK)
     }
 }

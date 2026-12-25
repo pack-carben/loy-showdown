@@ -31,6 +31,6 @@ impl Trait for CaoMuSuXingShiTrait {
         if stat != "attack" { return 0.0; }
         let stacks = state.sides[side_idx].current_pet().trait_buffs.get("草木苏醒时").copied().unwrap_or(0);
         if stacks <= 0 { return 0.0; }
-        stacks as f64 * 0.20
+        stacks as f64 * damage_core::balance::Ratio::CaoMuSuXingShiTraitGetConditionalStatBonusWithStateFactor1.get(0.20)
     }
 }

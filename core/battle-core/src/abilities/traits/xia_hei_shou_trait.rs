@@ -24,6 +24,6 @@ impl Trait for XiaHeiShouTrait {
     ) {
         // 给敌方新上场精灵挂 5 层中毒
         // add_status 内部会处理属性免疫（毒系免疫中毒）和特性免疫
-        ctx.add_status(opponent_side_idx, StatusType::Poison, Self::POISON_STACKS);
+        ctx.add_status(opponent_side_idx, StatusType::Poison, damage_core::balance::Integer::XiaHeiShouTraitPoisonStacks.get(Self::POISON_STACKS));
     }
 }
