@@ -31,6 +31,7 @@ pub mod models;
 // ── 特性触发框架 ──
 pub mod abilities;
 pub mod balance;
+pub mod skill_catalog;
 
 // ── 引擎 ──
 pub mod engine;
