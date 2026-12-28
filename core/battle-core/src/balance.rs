@@ -23,6 +23,30 @@ slots!(RateSlot, RATE_KEYS, RATES, f64,
     PoisonTickDamage => ("status.poison_tick_damage", "hp_fraction", 0.0, 1.0),
 );
 
+#[derive(Clone, Copy)]
+#[repr(usize)]
+pub(crate) enum StatusAmount {
+    IcePoint,
+    IcePointCounter,
+    Ignite,
+    PoisonSpore,
+    Sneeze,
+    Spore,
+    IceSeal,
+}
+
+pub const STATUS_FIELDS: [&str; 7] = [
+    "skill.ice_point.freeze",
+    "skill.ice_point.freeze_counter",
+    "skill.ignite.burn",
+    "skill.poison_spore.poison",
+    "skill.sneeze.freeze",
+    "skill.spore.parasite",
+    "trait.ice_seal.freeze",
+];
+
+const ORIGINAL_AMOUNTS: [i32; STATUS_FIELDS.len()] = [5, 5, 10, 5, 1, 3, 1];
+
 /// Portable identity. The human-readable version is checked separately.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct RulesIdentity {
@@ -42,6 +66,7 @@ fn canonical(v: f64) -> [u8; 8] {
 #[derive(Debug)]
 pub struct BattleRules {
     version: Option<String>,
+    amounts: Option<[i32; STATUS_FIELDS.len()]>,
     ints: [i32; INT_KEYS.len()],
     rates: [f64; RATE_KEYS.len()],
 }
@@ -73,6 +98,7 @@ impl BattleRules {
     // Used only by the original, unversioned constructor.
     pub(crate) const UPSTREAM: Self = Self {
         version: None,
+        amounts: None,
         ints: [Weather::SNOW_FREEZE_STACKS, 2, 1],
         rates: [0.02, 0.02, 0.03],
     };
@@ -97,7 +123,24 @@ impl BattleRules {
             let (_, min, max) = RATES[j];
             v.is_finite() && (min..=max).contains(&v)
         })?;
-        Ok(Self { version: Some(version.to_owned()), ints, rates })
+        Ok(Self { version: Some(version.to_owned()), amounts: None, ints, rates })
+    }
+
+    /// Bind the complete status extension before sharing this object.
+    /// Versioned callers requesting the extension must supply every named row.
+    pub fn with_status_amounts(mut self, rows: &[(&str, i32)]) -> Result<Self, &'static str> {
+        if self.version.is_none() || self.amounts.is_some() {
+            return Err("invalid status binding");
+        }
+        self.amounts = Some(collect(&STATUS_FIELDS, rows, |_, n| (1..=10_000).contains(&n))?);
+        Ok(self)
+    }
+
+    pub(crate) fn status_amount(&self, slot: StatusAmount) -> i32 {
+        match &self.amounts {
+            Some(rows) => rows[slot as usize],
+            None => ORIGINAL_AMOUNTS[slot as usize],
+        }
     }
 
     /// Compute on the host boundary only, never inside a tick.
@@ -124,12 +167,25 @@ impl BattleRules {
             field(&mut layout, min);
             field(&mut layout, max);
         }
+        if self.amounts.is_some() {
+            field(&mut layout, b"status.stacks.i32.v1");
+            field(&mut layout, &1_i32.to_le_bytes());
+            field(&mut layout, &10_000_i32.to_le_bytes());
+            for key in STATUS_FIELDS {
+                field(&mut layout, key.as_bytes());
+            }
+        }
         let layout: [u8; 32] = layout.finalize().into();
         let mut content = Sha256::new();
         field(&mut content, b"loy.rules.content.v1");
         content.update(layout);
         for (_, _, _, _, _, value) in rows {
             field(&mut content, &value);
+        }
+        if let Some(amounts) = self.amounts {
+            for value in amounts {
+                field(&mut content, &value.to_le_bytes());
+            }
         }
         RulesIdentity { layout, content: content.finalize().into() }
     }
