@@ -88,6 +88,20 @@ impl SkillCatalog {
         self.names.get(name).ok_or("unknown skill name")?.ok_or("ambiguous skill name")
     }
 
+    /// Install the selected rows atomically. This is an initial import operation,
+    /// not a transform for in-battle skill copies or cooldowns.
+    pub fn import_loadout(
+        &self,
+        pet: &mut crate::models::battle_pet_spec::BattlePetSpec,
+        ids: &[u64],
+    ) -> Result<(), &'static str> {
+        let skills = ids.iter()
+            .map(|&id| self.for_pet(id, pet.stats.attack, pet.stats.magic_attack))
+            .collect::<Result<Vec<_>, _>>()?;
+        pet.skills = skills;
+        Ok(())
+    }
+
     /// Hydrate adaptive skills first. Each call starts from an unmodified source row.
     pub fn for_pet(&self, id: u64, attack: i32, magic_attack: i32) -> Result<BattleSkillSpec, &'static str> {
         let (base, fields) = self.rows.get(&id).ok_or("unknown skill id")?;
@@ -182,5 +196,36 @@ mod tests {
             spec.priority = 1000;
             assert_eq!(Some(catalog.for_pet(id, 1, 1).unwrap().priority), fields.priority);
         }
+    }
+
+    #[test]
+    fn loadout_applies_after_adaptive_hydration_and_never_partially_commits() {
+        use crate::models::battle_pet_spec::BattlePetSpec;
+        let r = rules();
+        let mut wish = base(7_700_003);
+        wish.name = "愿力冲击".into();
+        let src = BTreeMap::from([(1, base(1)), (7_700_003, wish)]);
+        let row = SkillFields {
+            priority: Some(-2), max_hits: Some(3),
+            self_cooldown: Some(4), transmission: Some(5),
+        };
+        let catalog = SkillCatalog::load(r.clone(), "a", r.identity(), &src,
+            &[(7_700_003, row), (1, SkillFields::default())]).unwrap();
+        let mut pet = BattlePetSpec::default();
+        pet.stats.attack = 5;
+        pet.stats.magic_attack = 5;
+        catalog.import_loadout(&mut pet, &[7_700_003, 1]).unwrap();
+        let skill = &pet.skills[0];
+        assert_eq!(skill.category, "magical");
+        assert_eq!(skill.r#type, "fire");
+        assert_eq!((skill.priority, skill.max_hits, skill.self_cooldown, skill.transmission),
+            (-2, Some(3), 4, 5));
+        assert!(catalog.import_loadout(&mut pet, &[1, 99]).is_err());
+        assert_eq!(pet.skills[0].name, "愿力冲击");
+        assert_eq!(pet.skills[1].name, "test-1");
+        pet.stats.attack = 6;
+        catalog.import_loadout(&mut pet, &[1, 7_700_003]).unwrap();
+        assert_eq!(pet.skills[1].category, "physical");
+        assert_eq!(pet.skills[1].max_hits, Some(3));
     }
 }
