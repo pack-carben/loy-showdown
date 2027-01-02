@@ -157,6 +157,13 @@ impl TurnEndPhaseResolver {
         // 判定"首次进入"：resume_step == 0 && start_iteration == 0
         // —— 恢复时至少有一个非零（暂停时会设置 turn_resume_step 或 turn_end_loop_iteration）
         if resume_step == 0 && start_iteration == 0 {
+            // Active turns and the number of end-of-turn effects are independent.
+            // Do not tick a benched pet, a second pass, or a resumed choice.
+            if engine.rules().season6.is_some() {
+                for side in &mut state.sides {
+                    crate::season6::leaders::end(side.current_pet_mut());
+                }
+            }
             state.turn_end_trigger_count = end_rounds((0..state.sides.len()).filter(|&i| !state.sides[i].current_pet().fainted).map(|side|
                 engine.ability_hooks.get_turn_end_trigger_count_modifier(state, side)));
 
@@ -232,7 +239,6 @@ impl TurnEndPhaseResolver {
     /// ① 回合末特性 + 脱离检查。
     fn apply_turn_end_abilities(state: &mut BattleState, engine: &BattleEngine, side_idx: usize) -> bool {
         if engine.rules().season6.is_some() {
-            crate::season6::leaders::end(state.sides[side_idx].current_pet_mut());
             crate::season6::moves::end(state.sides[side_idx].current_pet_mut(), state.turn);
             crate::season6::traits::end(state, side_idx);
         }

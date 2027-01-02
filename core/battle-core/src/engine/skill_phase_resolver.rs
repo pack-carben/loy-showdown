@@ -2239,6 +2239,10 @@ impl SkillPhaseResolver {
                 });
             }
 
+            // The status effect has run. A counter can end the battle or switch
+            // the acting pet, so spend its stored bonus now on the original slot.
+            crate::resonance::released(&mut state.sides[attacker_idx].pets[actor], engine, &skill);
+
             // ── ADR-042：状态/防御技能应对成功后置效果派发（对齐攻击路径 6.6）──
             // 防御技能按内置规则自动应对攻击（can_counter），其效果层的
             // apply_on_counter_success 此前无派发点；此处补齐（无伤害 → 零值 DamageResult）。
@@ -2309,7 +2313,6 @@ impl SkillPhaseResolver {
             // ── 特性侧「自己使用技能后」广播（ADR-202 B1）──
             // 状态/防御技能不走攻击路径步骤 9，在此补广播（与下方攻击路径互斥不重复）。
             // 典型应用：储备金（聚能为状态技能，必须经此触发）。
-            crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
             crate::season6::traits::after(state, attacker_idx, &skill, effective_cost, engine);
             crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
             engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);
@@ -2503,6 +2506,9 @@ impl SkillPhaseResolver {
             (tuple, derivation)
         };
         // 对齐 Dart：伤害为 0 时返回 (1.0, 0, 0, 1, 0)，不构造 DamageResult
+        // All power and hit-count queries are complete. Even a terminal hit
+        // spends one stored use, before any faint, counter, or forced switch.
+        crate::resonance::released(&mut state.sides[attacker_idx].pets[attack_pet_idx], engine, &skill);
         let (type_modifier, final_power) = if single_damage <= 0 {
             (1.0, 0)
         } else {
@@ -3105,7 +3111,6 @@ impl SkillPhaseResolver {
         // 时序与 invoke_after_skill_used 完全一致（攻击路径；状态/防御路径见
         // 上方早返回分支内的同名调用，互斥不重复）。
         // 典型应用：沙滩节拍（水系置标/草系消费）、虫草多糖（草/虫系分流）。
-        crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
         crate::season6::traits::after(state, attacker_idx, &skill, effective_cost, engine);
         crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
         engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);

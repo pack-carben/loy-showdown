@@ -178,3 +178,112 @@ fn cooldown_invalid_target_and_insufficient_uses_do_not_grant() {
         assert_eq!(charges(s.sides[1].current_pet(), &skill("扫描")), 0);
     }
 }
+
+#[test]
+fn a_lethal_hit_spends_one_charge_but_a_stunned_user_keeps_it() {
+    use crate::models::status_effect::StatusType;
+    let e = active();
+    let mut s = state(&e);
+    s.sides[1].pets.truncate(1);
+    s.sides[1].lives = 1;
+    s.sides[1].current_pet_mut().spec.trait_name = None;
+    s.sides[0].team_spec.resonance_magic = Some("光合治愈".into());
+    Phase::resolve(&mut s, &e, &[A::ResonanceOnly, A::Wait]);
+    s.sides[1].current_pet_mut().current_hp = 1;
+    s.sides[0].current_pet_mut().spec.skills[0].power = 113;
+    let actions = [
+        A::UseSkill {
+            skill_index: 0,
+            use_resonance: false,
+            skill_choice: None,
+        },
+        A::Wait,
+    ];
+    let mut stunned = s.clone();
+    let k = skill("高能脉冲");
+    stunned.sides[0]
+        .current_pet_mut()
+        .add_status(StatusType::Stun, 1);
+    SkillPhaseResolver::resolve(&mut stunned, &e, &actions);
+    assert_eq!(charges(stunned.sides[0].current_pet(), &k), 1);
+    assert_eq!(stunned.sides[1].current_pet().current_hp, 1);
+    SkillPhaseResolver::resolve(&mut s, &e, &actions);
+    assert!(s.sides[1].current_pet().fainted);
+    assert_eq!(charges(s.sides[0].current_pet(), &k), 0);
+    assert_eq!(charges(s.sides[0].pets.last().unwrap(), &k), 1);
+}
+
+#[test]
+fn repeated_aliases_including_both_evolution_paths_share_the_same_history() {
+    let e = active();
+    let mut s = state(&e);
+    s.sides[0].current_pet_mut().spec.has_leader_form = true;
+    s.sides[1].current_pet_mut().spec.has_leader_form = true;
+    s.sides[1].team_spec.resonance_magic = Some("evolutionPower".into());
+    Phase::resolve(&mut s, &e, &[A::Wait, A::ResonanceOnly]);
+    assert!(s.sides[1].current_pet().is_leader_transformed);
+    e.activate_evolution_power(&mut s, 0);
+    assert!(s.sides[0].current_pet().is_leader_transformed);
+    let k = skill("扫描");
+    assert_eq!(charges(s.sides[0].current_pet(), &k), 1);
+    assert_eq!(charges(s.sides[1].current_pet(), &k), 1);
+    let h = &mut s.sides[0];
+    h.current_pet_mut().spec.bloodline_type = Some("type".into());
+    h.current_pet_mut().spec.bloodline_element = Some("water".into());
+    h.team_spec.resonance_magic = Some("愿力强化".into());
+    Phase::resolve(&mut s, &e, &[A::ResonanceOnly, A::Wait]);
+    assert_eq!(charges(s.sides[1].current_pet(), &k), 2);
+    assert_eq!(
+        s.sides[0].current_pet().action_skill_ref(0).unwrap().name,
+        "愿力冲击"
+    );
+    let original = skill("高能脉冲");
+    let before = charges(s.sides[0].current_pet(), &original);
+    assert_eq!(before, 2);
+    SkillPhaseResolver::resolve(
+        &mut s,
+        &e,
+        &[
+            A::UseSkill {
+                skill_index: 0,
+                use_resonance: false,
+                skill_choice: None,
+            },
+            A::Wait,
+        ],
+    );
+    assert_eq!(charges(s.sides[0].current_pet(), &original), before);
+    s.sides[0].resonance_cooldown = 0;
+    s.sides[0].team_spec.resonance_magic = Some("willpower_enhance".into());
+    Phase::resolve(&mut s, &e, &[A::ResonanceOnly, A::Wait]);
+    assert_eq!(charges(s.sides[1].current_pet(), &k), 2);
+}
+
+#[test]
+fn mimic_duration_tracks_active_turns_not_end_effect_repetitions() {
+    for (name, times) in [("双向光速", 2), ("陨落", 0)] {
+        let e = active();
+        let mut s = state(&e);
+        s.sides[1].current_pet_mut().spec.trait_name = Some(name.into());
+        s.sides[0].team_spec.resonance_magic = Some("光合治愈".into());
+        Phase::resolve(&mut s, &e, &[A::ResonanceOnly, A::Wait]);
+        s.sides[1].current_pet_mut().spec.has_leader_form = true;
+        e.activate_evolution_power(&mut s, 1);
+        // Keep the modifier for the end of this synthetic turn.
+        s.sides[1].current_pet_mut().spec.trait_name = Some(name.into());
+        let key = "共鸣拟态.剩余";
+        assert_eq!(s.sides[0].current_pet().trait_buffs.get(key), Some(&2));
+        crate::TurnEndPhaseResolver::resolve(&mut s, &e);
+        assert_eq!(s.turn_end_trigger_count, times, "{name}");
+        assert_eq!(
+            s.sides[0].current_pet().trait_buffs.get(key),
+            Some(&1),
+            "{name}"
+        );
+        assert_eq!(
+            s.sides[0].pets.last().unwrap().trait_buffs.get(key),
+            Some(&2)
+        );
+        assert_eq!(charges(s.sides[0].current_pet(), &skill("扫描")), 2);
+    }
+}
