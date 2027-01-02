@@ -233,6 +233,7 @@ impl TurnEndPhaseResolver {
     fn apply_turn_end_abilities(state: &mut BattleState, engine: &BattleEngine, side_idx: usize) -> bool {
         if engine.rules().season6.is_some() {
             crate::season6::leaders::end(state.sides[side_idx].current_pet_mut());
+            crate::season6::moves::end(state.sides[side_idx].current_pet_mut(), state.turn);
         }
         // 阵亡精灵跳过整个回合末
         if state.sides[side_idx].current_pet().fainted || state.sides[side_idx].skip_to_end {
@@ -434,13 +435,21 @@ impl TurnEndPhaseResolver {
     /// 复方汤剂等特性通过 getPoisonTickExtraCount 增加 tick 次数，
     /// 每次独立结算（伤害、克制、阵亡检查），不修改层数。
     fn apply_poison_damage(state: &mut BattleState, engine: &BattleEngine, side_idx: usize) -> bool {
+        Self::poison_pass(state, engine, side_idx, false)
+    }
+
+    pub(crate) fn poison_once(state: &mut BattleState, engine: &BattleEngine, side_idx: usize) -> bool {
+        Self::poison_pass(state, engine, side_idx, true)
+    }
+
+    fn poison_pass(state: &mut BattleState, engine: &BattleEngine, side_idx: usize, once: bool) -> bool {
         let mark_stacks = state.sides[side_idx].stacks_of(MarkType::Poison);
         let status_stacks = state.sides[side_idx].current_pet().status_stacks(StatusType::Poison);
 
         if mark_stacks > 0 {
             // 中毒印记伤害（'poison' 系克制 + 偏振减免）
             let extra_count = engine.ability_hooks.get_poison_tick_extra_count(state, side_idx);
-            let total_ticks = engine.rules().poison_base_ticks() + extra_count;
+            let total_ticks = if once { 1 } else { engine.rules().poison_base_ticks() + extra_count };
             for _ in 0..total_ticks {
                 if state.sides[side_idx].current_pet().fainted {
                     break;
@@ -492,7 +501,7 @@ impl TurnEndPhaseResolver {
         if status_stacks > 0 && !state.sides[side_idx].current_pet().fainted {
             // 中毒状态伤害（'poison' 系克制 + 偏振减免，不衰减）
             let extra_count = engine.ability_hooks.get_poison_tick_extra_count(state, side_idx);
-            let total_ticks = engine.rules().poison_base_ticks() + extra_count;
+            let total_ticks = if once { 1 } else { engine.rules().poison_base_ticks() + extra_count };
             for _ in 0..total_ticks {
                 if state.sides[side_idx].current_pet().fainted {
                     break;

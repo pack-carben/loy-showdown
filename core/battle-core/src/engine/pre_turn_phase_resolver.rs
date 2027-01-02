@@ -496,6 +496,10 @@ pub fn predict_skill_damage(
     let attacker = state.sides[attacker_idx].current_pet();
     let defender = state.sides[defender_idx].current_pet();
 
+    if engine.rules().season6.is_some() && crate::season6::moves::NAMES.contains(&skill.name.as_str()) {
+        return SkillPhaseResolver::preview_season_skill(state, engine, attacker_idx, defender_idx, skill);
+    }
+
     // 属性克制 + 防御方特性覆盖
     let original_modifier = engine.type_multiplier(&skill.r#type, &defender.spec.types);
     let type_modifier = engine

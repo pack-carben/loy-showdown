@@ -405,6 +405,9 @@ impl SkillPhaseResolver {
 
             // 记录应对成功方 + 应对类型（供 SkillEffect 应对状态效果查询）
             state.phase_context.counter_success_side = Some(counter_side);
+            if engine.rules().season6.is_some() {
+                crate::season6::moves::counter(state.sides[counter_side].current_pet_mut());
+            }
             state.phase_context.last_counter_type =
                 Some(parse_counter_type(&counter_skill.counter_type));
             // 回合作用域记录（供下回合"气势一击"等查询上回合应对状态）
@@ -1664,6 +1667,9 @@ impl SkillPhaseResolver {
             0
         };
         let extra_times = claimed_bonus.max(0) + effect_extra + pipa_bonus;
+        let extra_times = extra_times + engine.rules().season6.as_ref().map_or(0, |cfg| {
+            crate::season6::moves::repeat(state, attacker_idx, skill, cfg)
+        });
         if extra_times == 0 || state.phase_context.chain_target.is_none() {
             return true;
         }
@@ -1764,7 +1770,8 @@ impl SkillPhaseResolver {
         let actor = state.sides[attacker_idx].current_idx;
         let skill = repeat.unwrap_or_else(|| Self::resolve_skill_at(state, attacker_idx, skill_index));
         // 选招后可能被先手萌化，追加释放也须按当前阶位重新检查。
-        if state.sides[attacker_idx].current_pet().blocks_devolved_skill(&skill) {
+        if state.sides[attacker_idx].current_pet().blocks_devolved_skill(&skill)
+            || crate::season6::moves::blocked(state.sides[attacker_idx].current_pet(), &skill) {
             state.add_log(format!("  [拒绝] 退化期间不能使用传说专属技能「{}」", skill.name));
             return true;
         }
@@ -1851,6 +1858,9 @@ impl SkillPhaseResolver {
         );
 
         let quoted_cost = energy_cost;
+        if engine.rules().season6.is_some() {
+            crate::season6::moves::start(state, attacker_idx);
+        }
         // Preview already tests the granted dark action separately. Charge only at execution.
         if state.phase_context.current_skill_choice.as_deref() == Some("dark") {
             if let Some(grant) = engine.ability_hooks.get_granted_skill_choice(state, attacker_idx, &skill) {
@@ -1909,6 +1919,10 @@ impl SkillPhaseResolver {
         }
 
         // 一次性修正仍按原时点消费，但全能量技能总是按出手时余额支付。
+        if let Some(fixed) = engine.rules().season6.as_ref()
+            .and_then(|cfg| crate::season6::moves::cost(cfg, state, attacker_idx, &skill)) {
+            energy_cost = fixed;
+        }
         if energy_cost != quoted_cost && engine.skill_effect_registry.resolve(&skill.name)
             .is_some_and(|e| e.spends_all_energy()) {
             energy_cost = quoted_cost;
@@ -2289,6 +2303,8 @@ impl SkillPhaseResolver {
             // ── 特性侧「自己使用技能后」广播（ADR-202 B1）──
             // 状态/防御技能不走攻击路径步骤 9，在此补广播（与下方攻击路径互斥不重复）。
             // 典型应用：储备金（聚能为状态技能，必须经此触发）。
+            crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
+            crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
             engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);
             // ── 骰子「行动后」效果（「游戏的本质」S5，ADR-303）：二阶 3/7 点 →
             // 对手 +6 灼烧 / +2 中毒。与上方广播点同时序（状态/防御路径）。
@@ -2650,6 +2666,9 @@ impl SkillPhaseResolver {
         };
         let counter_will_trigger = pending_counter.is_some();
         // ADR-042：受击可变更状态变体钩子（乌龟塔理论给敌方叠星陨印记等）——
+        crate::season6::moves::post_hit(
+            state, engine, attacker_idx, defender_idx, &skill, computed_final_power, incoming_modifier,
+        );
         // 与上方只读反击查询同时机同粒度，仅实际伤害触发。
         if actual_main_damage > 0 {
             engine.ability_hooks.on_after_taking_damage_mut(
@@ -3014,6 +3033,7 @@ impl SkillPhaseResolver {
             // 骰子吸血通道（「游戏的本质」S5 二阶 17 点「吸血+50%」，ADR-303）
             // 普通吸血技已在自身 apply_after_damage 处理，不重复累计。
             let conditional = match skill.name.as_str() {
+                "龙之突进" => engine.rules().season6.as_ref().map_or(0.0, |cfg| cfg[crate::season6::F::Leech]),
                 "撕裂" if state.phase_context.counter_success_side == Some(attacker_idx) => 1.0,
                 "暗突袭" => engine.rules().param_f64(186, 0.5),
                 _ => 0.0,
@@ -3075,6 +3095,8 @@ impl SkillPhaseResolver {
         // 时序与 invoke_after_skill_used 完全一致（攻击路径；状态/防御路径见
         // 上方早返回分支内的同名调用，互斥不重复）。
         // 典型应用：沙滩节拍（水系置标/草系消费）、虫草多糖（草/虫系分流）。
+        crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
+        crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
         engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);
         // ── 9.2 骰子「行动后」效果（「游戏的本质」S5，ADR-303）：二阶 3/7 点 →
         // 对手 +6 灼烧 / +2 中毒。与上方广播点同时序（攻击路径）。
@@ -3858,6 +3880,11 @@ impl SkillPhaseResolver {
         // 透镜实验暗分支：被应对技能变透射（typeModifier 下限 1.0，无视抵抗）。
         // 命中判断：执行方当前精灵的 skill_overrides 中本技能被标记 is_pierce_this_turn
         // （应对成功后由透镜实验暗分支写入），仅提升下限，克制倍率 >1.0 时保持不变。
+        if crate::season6::moves::ignores_resistance(attacker)
+            && type_modifier_override.unwrap_or(original_type_modifier) < 1.0 {
+            type_modifier_override = Some(1.0);
+        }
+
         if let Some(override_entry) = attacker.skill_overrides.get(&skill.name) {
             if override_entry.is_pierce_this_turn {
                 let current = type_modifier_override.unwrap_or(original_type_modifier);
@@ -4003,6 +4030,15 @@ impl SkillPhaseResolver {
         };
         let skill_power_mult =
             attacker.skill_power_multiplier(skill) * next_attack_power_mult;
+        let (incoming_damage_modifier, skill_power_mult) = if let Some(cfg) = &engine.rules().season6 {
+            let field = crate::season6::moves::incoming(defender, state.turn, cfg);
+            let multiplier = if skill.name == "追债" && defender.healed_this_turn > 0 {
+                f64::from(cfg[crate::season6::I::Debt])
+            } else { 1.0 };
+            (incoming_damage_modifier * field, skill_power_mult * multiplier)
+        } else {
+            (incoming_damage_modifier, skill_power_mult)
+        };
         if let Some(d) = capture.as_deref_mut() {
             // 减伤记为「乘区倍率」：percent_delta = modifier - 1（负数 = 减伤）。
             if incoming_damage_modifier < 1.0 {
@@ -4134,6 +4170,9 @@ impl SkillPhaseResolver {
             * (1.0 + power_percent_delta + trait_power_delta)
             * (1.0 + counter_power_percent))
             .round() as i32;
+        if skill.name == "万毒鸩羽" && engine.rules().season6.is_some() {
+            return (0, type_modifier, incoming_damage_modifier, final_power, 0);
+        }
         (damage, type_modifier, incoming_damage_modifier, final_power, raw_before_reduction)
     }
 
@@ -6363,6 +6402,10 @@ impl SkillPhaseResolver {
             energy_cost = engine.rules().param_i32(687, 4);
         }
         } // ← end: !skill.is_common（通用技能能耗修正免疫段）
+        if let Some(fixed) = engine.rules().season6.as_ref()
+            .and_then(|cfg| crate::season6::moves::cost(cfg, state, attacker_idx, skill)) {
+            return fixed;
+        }
 
         energy_cost
     }
@@ -6411,6 +6454,44 @@ impl SkillPhaseResolver {
 }
 
 impl SkillPhaseResolver {
+    pub(super) fn preview_season_skill(
+        s: &BattleState,
+        e: &BattleEngine,
+        i: usize,
+        j: usize,
+        k: &BattleSkillSpec,
+    ) -> i32 {
+        if !k.is_attack() || k.name == "万毒鸩羽" {
+            return 0;
+        }
+        let p = s.sides[i].current_pet();
+        let cost = p
+            .spec
+            .skills
+            .iter()
+            .position(|x| x.id == k.id && x.name == k.name)
+            .map(|n| Self::preview_effective_energy_cost(s, e, i, n))
+            .unwrap_or(k.energy_cost);
+        let main = Self::calculate_damage(
+            s,
+            e,
+            i,
+            j,
+            k,
+            cost,
+            p.next_attack_power_multiplier.unwrap_or(1.),
+            p.next_attack_power_flat_bonus.unwrap_or(0),
+            None,
+        )
+        .0
+        .saturating_mul(Self::derive_hit_count(s, e, i, k));
+        if main > 0 {
+            main.saturating_add(Self::preview_ice_follow_up(s, e, i, j))
+        } else {
+            main
+        }
+    }
+
     pub(super) fn preview_ice_follow_up(
         state: &BattleState,
         engine: &BattleEngine,

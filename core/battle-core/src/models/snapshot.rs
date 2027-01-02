@@ -41,6 +41,7 @@ pub fn mark_type_str(t: MarkType) -> &'static str {
         MarkType::Poison => "poison",
         MarkType::Thorn => "thorn",
         MarkType::ElectricInduction => "electric_induction",
+        MarkType::Grating => "grating",
         MarkType::DarkSurge => "dark_surge",
     }
 }

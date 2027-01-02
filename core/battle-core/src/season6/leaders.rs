@@ -21,10 +21,9 @@ pub(crate) struct Leader(pub &'static str, pub Arc<Season>);
 
 const WHALE_TURN: &str = "鲸涛.首领回合";
 const DURATION: &str = "共鸣拟态.剩余";
-const SEEN: &str = "共鸣拟态.记录.";
 
 pub(crate) fn persists(key: &str) -> bool {
-    key == DURATION || key.starts_with(SEEN)
+    key == DURATION
 }
 
 fn position(pet: &PetBattleState, skill: &BattleSkillSpec) -> Option<usize> {
@@ -161,25 +160,15 @@ pub(crate) fn discount(s: &BattleState, i: usize, cfg: &Season) -> i32 {
     }
 }
 
-pub(crate) fn resonate(s: &mut BattleState, key: &str, cfg: &Season) {
-    if key.is_empty() {
-        return;
-    }
-    let token = format!("{SEEN}{key}");
-    for p in s.sides.iter_mut().flat_map(|h| &mut h.pets) {
-        if p.fainted || p.trait_buffs.contains_key(&token) {
-            continue;
-        }
-        let turns = match p.spec.trait_name.as_deref() {
-            Some("共鸣拟态") => cfg[I::Short],
-            Some("同调拟态") => cfg[I::Long],
-            _ => continue,
-        };
-        p.trait_buffs.insert(token.clone(), 1);
-        *p.trait_buffs.entry(DURATION.into()).or_default() += turns;
-    }
+pub(crate) fn on_resonance(p: &mut PetBattleState, cfg: &Season) {
+    let turns = match p.spec.trait_name.as_deref() {
+        Some("共鸣拟态") => cfg[I::Short],
+        Some("同调拟态") => cfg[I::Long],
+        _ => return,
+    };
+    let shield = p.trait_buffs.entry(DURATION.into()).or_default();
+    *shield = shield.saturating_add(turns);
 }
-
 pub(crate) fn end(p: &mut PetBattleState) {
     p.trait_buffs.remove(WHALE_TURN);
     if let Some(left) = p.trait_buffs.get_mut(DURATION) {

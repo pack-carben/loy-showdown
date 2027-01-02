@@ -1466,7 +1466,11 @@ impl PetBattleState {
             return;
         }
         let effective = (amount - self.next_turn_energy_recovery_delta).max(0);
+        let before = self.energy;
         self.energy = (self.energy + effective).min(self.energy_cap);
+        if self.parameter_rules().season6.is_some() {
+            crate::season6::moves::on_gain(self, self.energy - before);
+        }
     }
 
     /// 失去能量（不低于 0）。
@@ -1652,7 +1656,9 @@ impl PetBattleState {
         // 不随换人/阵亡清除；其余 trait buff 按调用方谓词/瞬态语义处理。
         self.trait_buffs
             .retain(|key, _| matches!(key.as_str(), "permanentCostReduction" | "化茧" | "_不死鸟_已用")
-                || crate::season6::leaders::persists(key) || keep_trait_buff(key));
+                || crate::resonance::persists(key)
+                || crate::season6::leaders::persists(key) || crate::season6::moves::persists(key)
+                || keep_trait_buff(key));
         self.buffs.clear();
         // 冻结触发的能耗修正随换下场清零（ADR-108 P0-1：「能耗不存续」；
         // 冻结层数本身换人保留，见 clear_switch_clearable_statuses）

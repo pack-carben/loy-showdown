@@ -102,7 +102,9 @@ impl LegalActionGenerator {
         // 共鸣魔法是否可用
         let can_use_resonance = side.has_resonance_magic()
             && side.resonance_uses_left > 0
-            && side.resonance_cooldown <= 0;
+            && side.resonance_cooldown <= 0
+            && (engine.rules().season6.is_none() || side.team_spec.resonance_magic.as_deref()
+                .and_then(crate::resonance::magic).is_some_and(|m| m.eligible(pet)));
 
         // ── 0. 眩晕门（用户 2026-10-31 裁定，置于技能循环之前）──
         // 眩晕禁的是**技能**：本回合不产出任何 `UseSkill`（含聚能、含明暗分支、
@@ -216,7 +218,7 @@ impl LegalActionGenerator {
             // 技能冷却检查
             // 技能冷却（单通道，键 = 技能名；含「一意孤行/有求必应」与威慑/
             // 破防/上锁——同键空间 ⇒ 多来源天然叠加，用户 2026-09-25 裁定）
-            if pet.blocks_devolved_skill(skill) {
+            if pet.blocks_devolved_skill(skill) || crate::season6::moves::blocked(pet, skill) {
                 continue;
             }
             if skill.name == "疾风涡轮" || pet.skill_cooldowns.contains_key(&skill.name) {

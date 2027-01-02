@@ -230,6 +230,9 @@ impl AbilityHooks for TraitAwareHooks {
         old_pet_idx: usize,
         new_pet_idx: usize,
     ) {
+        if self.registry.rules.season6.is_some() {
+            crate::season6::moves::on_switch(state, side_idx, old_pet_idx, new_pet_idx);
+        }
         state.phase_context.inherited_on_exit = false;
         if let Some(t) = self.trait_of(state, side_idx) {
             let mut ctx = EngineContext::new_status(state, side_idx).with_rules(&self.registry.rules);

@@ -18,7 +18,7 @@ use crate::models::buff::{BuffEntry, BuffKey, BuffType, BuffPolarity};
 use crate::models::team_mark::MarkType;
 
 /// 全部印记类型（9D-1 驱散/偷取消耗事件按类型逐一盘点用）。
-const ALL_MARK_TYPES: [MarkType; 14] = [
+const ALL_MARK_TYPES: [MarkType; 15] = [
     MarkType::Wet,
     MarkType::Dragon,
     MarkType::Charge,
@@ -33,6 +33,7 @@ const ALL_MARK_TYPES: [MarkType; 14] = [
     MarkType::Poison,
     MarkType::Thorn,
     MarkType::DarkSurge,
+    MarkType::Grating,
 ];
 
 /// 印记类型 → 协议 snake_case 串（9D-1：BattleEvent mark_type 字段串，服务端
@@ -56,6 +57,7 @@ pub(crate) fn mark_type_str(m: MarkType) -> &'static str {
         MarkType::Thorn => "thorn",
         MarkType::ElectricInduction => "electric_induction",
         MarkType::DarkSurge => "dark_surge",
+        MarkType::Grating => "grating",
     }
 }
 
@@ -845,6 +847,7 @@ pub trait EffectContext {
 
     /// 获取指定 side 当前精灵的萌化层数。
     fn get_moe_stacks(&self, side: usize) -> i32;
+    fn can_receive_moe(&self, _side: usize) -> bool { false }
 
     /// 对指定 side 的技能永久覆写值中 power_delta 累加 delta。
     /// 读取指定 side 当前精灵某技能的永久能耗覆写值（skillOverrides[名].costDelta）。
@@ -1333,6 +1336,18 @@ impl<'a> EffectContext for EngineContext<'a> {
         // 萌芽印记（CORR-BATTLE-012 接线，与 helpers::apply_stat_buff 同口径）：
         // 正面能力等级增益额外 +萌芽层数。
         let mut delta = delta;
+        if delta < 0 {
+            if let Some(cfg) = &self.battle_rules().season6 {
+                let unit = cfg[crate::season6::I::Cancel];
+                let n = self.state.sides[side].stacks_of(MarkType::Grating);
+                let blocked = delta.saturating_neg().min(n.saturating_mul(unit));
+                if blocked > 0 {
+                    self.state.sides[side].reduce_mark(MarkType::Grating, 1 + (blocked - 1) / unit);
+                    delta += blocked;
+                    if delta == 0 { return; }
+                }
+            }
+        }
         if delta > 0
             && matches!(
                 stat,
@@ -2800,6 +2815,9 @@ impl<'a> EffectContext for EngineContext<'a> {
             .map(|s| crate::models::skill_choice::SkillChoice::parse(s))
     }
 
+    fn can_receive_moe(&self, side: usize) -> bool {
+        crate::season6::moves::can_moe(self.state, side)
+    }
     fn get_moe_stacks(&self, side: usize) -> i32 {
         self.state.sides[side].current_pet().moe_stacks
     }

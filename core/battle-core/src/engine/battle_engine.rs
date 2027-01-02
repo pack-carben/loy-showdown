@@ -267,6 +267,12 @@ impl BattleEngine {
     /// 返回：`true` = 已写 `pending_evolution_direction`（等玩家选方向）；
     /// `false` = 已直接首领化，或失败（非首领血脉/已最高阶/已在首领形态，日志已记）。
     pub fn activate_evolution_power(&self, state: &mut BattleState, side_idx: usize) -> bool {
+        crate::resonance::magic("evolution_power")
+            .expect("built-in evolution spell")
+            .invoke(state, self, side_idx)
+    }
+
+    pub(crate) fn apply_evolution_power(&self, state: &mut BattleState, side_idx: usize) -> bool {
         let i = side_idx;
         let player_name = state.sides[i].player_name().to_string();
         let pet_name = state.sides[i].current_pet().spec.name.clone();

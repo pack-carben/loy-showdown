@@ -192,7 +192,9 @@ fn distinct_resonances_only_and_followups_read_carried_costs() {
     let cfg = e.rules().season6.clone().unwrap();
     let t = leaders::Leader("同调拟态", cfg.clone());
     for _ in 0..2 {
-        leaders::resonate(&mut s, "a", &cfg);
+        crate::resonance::magic("光合治愈")
+            .unwrap()
+            .invoke(&mut s, &e, 0);
     }
     assert_eq!(
         t.get_incoming_damage_modifier(&s, 0, "water", DamageSource::MainSkill, 1),
@@ -214,3 +216,9 @@ fn distinct_resonances_only_and_followups_read_carried_costs() {
         -0.25
     );
 }
+
+#[path = "move_tests.rs"]
+mod move_tests;
+
+#[path = "resonance_tests.rs"]
+mod resonance_tests;

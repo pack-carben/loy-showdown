@@ -9,6 +9,10 @@ use super::rule_capability::RuleCapability;
 ///
 /// 所有方法默认空实现，子类按需覆写。
 pub trait SkillEffect: Send + Sync {
+    /// Declare a once-per-distinct-spell bonus. The common resonance handler
+    /// grants and consumes charges for all registered subscribers.
+    fn resonance_bonus(&self) -> Option<crate::resonance::Resonance> { None }
+
     /// Called when installing or replacing a battle-specific rule set.
     fn bind_parameters(&mut self, _rules: &std::sync::Arc<crate::balance::BattleRules>) {}
 

@@ -11,14 +11,9 @@ use super::battle_engine::BattleEngine;
 /// 各端传入的 `team_spec.resonance_magic` 取值不一致（Android FFI 快照写中文名，
 /// Web wasm 写英文键 `willpower_enhance`，历史 Dart 代码出现 `willpowerEnhance`
 /// camelCase），这里统一归一化为标准 snake_case 键，避免效果匹配落空。
-/// 未知取值原样返回（走调用方的 `_ =>` 分支记录日志）。
+/// 未登记类型归为 unknown，不得触发共鸣派生效果。
 pub fn resonance_type_key(raw: &str) -> &'static str {
-    match raw {
-        "willpower_enhance" | "willpowerEnhance" | "愿力强化" => "willpower_enhance",
-        "evolution_power" | "evolutionPower" | "进化之力" => "evolution_power",
-        "photosynthesis_heal" | "photosynthesisHeal" | "光合治愈" => "photosynthesis_heal",
-        _ => "unknown",
-    }
+    crate::resonance::magic(raw).map_or("unknown", |m| m.key)
 }
 
 /// 共鸣魔法每场可用次数（对齐 Flutter `ResonanceMagicType.maxUses`：
@@ -31,12 +26,7 @@ pub fn resonance_max_uses(raw: Option<&str>) -> i32 {
 }
 
 pub fn resonance_max_uses_with_rules(rules: &crate::balance::BattleRules, raw: Option<&str>) -> i32 {
-    match raw {
-        Some(r) if resonance_type_key(r) == "willpower_enhance" => rules.param_i32(901, 2),
-        Some(r) if resonance_type_key(r) == "evolution_power" => rules.param_i32(902, 1),
-        Some(r) if resonance_type_key(r) == "photosynthesis_heal" => rules.param_i32(903, 1),
-        _ => 0,
-    }
+    raw.and_then(crate::resonance::magic).map_or(0, |m| (m.uses)(rules))
 }
 
 /// 共鸣魔法使用后冷却回合（对齐 Flutter `ResonanceMagicType.cooldown`：
@@ -46,11 +36,7 @@ pub(crate) fn resonance_cooldown_rounds(raw: &str) -> i32 {
 }
 
 pub fn resonance_cooldown_rounds_with_rules(rules: &crate::balance::BattleRules, raw: &str) -> i32 {
-    if resonance_type_key(raw) == "willpower_enhance" {
-        rules.param_i32(904, 3)
-    } else {
-        0
-    }
+    crate::resonance::magic(raw).map_or(0, |m| (m.cooldown)(rules))
 }
 
 // ── 愿力冲击（共鸣「愿力强化」授予）· 行动面事实 ────────────────────────────
@@ -202,7 +188,7 @@ impl ResonancePhaseResolver {
     ///
     /// 返回 true 表示已分胜负。
     pub fn resolve(state: &mut BattleState, engine: &BattleEngine, actions: &[BattleAction; 2]) -> bool {
-        Self::phase_resonance_and_leader(state, engine, actions)
+        Self::phase_resonance_and_leader(state, engine, actions, crate::resonance::MAGIC)
     }
 
     /// 阶段 2.1：共鸣魔法 + 首领化。
@@ -212,7 +198,10 @@ impl ResonancePhaseResolver {
     /// - 进化之力：对首领血脉精灵使用，触发首领化
     /// - 光合治愈：立即回复 15% 最大生命，并挂 3 回合的回合末持续回复
     ///   （每回合结束 15% 最大生命；2026-09-02 官方改版，原为一次性 50%）
-    fn phase_resonance_and_leader(state: &mut BattleState, engine: &BattleEngine, actions: &[BattleAction; 2]) -> bool {
+    pub(crate) fn phase_resonance_and_leader(
+        state: &mut BattleState, engine: &BattleEngine, actions: &[BattleAction; 2],
+        catalog: &[crate::resonance::Magic],
+    ) -> bool {
         state.set_phase("2.1", "2.1 共鸣魔法阶段");
 
         // Simultaneous effects: speed first, seeded tie break. No fixed home side.
@@ -244,122 +233,113 @@ impl ResonancePhaseResolver {
                 }
             };
 
-            // 消耗一次共鸣魔法使用次数并设置冷却（冷却回合按类型：
-            // 愿力强化 3 回合，进化之力/光合治愈无冷却，对齐 Flutter ResonanceMagicType.cooldown）
-            state.sides[i].resonance_uses_left -= 1;
-            state.sides[i].resonance_cooldown = resonance_cooldown_rounds_with_rules(engine.rules(), &resonance_type);
-
-            // 获取精灵名（在可变借用前克隆）
-            let pet_name = state.sides[i].current_pet().spec.name.clone();
-
-            state.add_log(format!(
-                "  {} 触发共鸣魔法（{}）",
-                player_name,
-                resonance_type
-            ));
-
-            // 类型归一化（Android FFI 传中文名 / Web 传英文键），统一匹配标准键
-            let type_key = resonance_type_key(&resonance_type);
-            if let Some(season) = &engine.rules().season6 {
-                crate::season6::leaders::resonate(state, type_key, season);
+            let spell = crate::resonance::lookup(catalog, &resonance_type);
+            // Reject stale/invalid actions before charging or broadcasting. Replays
+            // without the new rules retain the original upstream event semantics.
+            if engine.rules().season6.is_some() && (state.sides[i].resonance_cooldown > 0
+                || !spell.is_some_and(|m| m.eligible(state.sides[i].current_pet())))
+            {
+                continue;
             }
-
-            // 结构化事件：共鸣魔法触发（resonance_type 归一化键，供 web RESONANCE_LABELS 反查）
+            state.sides[i].resonance_uses_left -= 1;
+            state.sides[i].resonance_cooldown = spell.map_or(0, |m| (m.cooldown)(engine.rules()));
+            state.add_log(format!("  {} 触发共鸣魔法（{}）", player_name, resonance_type));
             state.add_event(BattleEvent::Resonance {
                 player_id: state.sides[i].player_id().to_string(),
-                resonance_type: type_key.to_string(),
+                resonance_type: spell.map_or("unknown", |m| m.key).to_string(),
             });
-
-            // 根据共鸣魔法类型执行不同效果
-            match type_key {
-                "willpower_enhance" => {
-                    // 愿力强化：本回合首技能替换为【愿力冲击】
-                    // 愿力冲击参数：威力 80，能耗 2，属性 = 精灵的 bloodlineElement
-                    // 伤害类型取决于精灵双攻更高的一项（物攻/魔攻自适应）
-                    // counterStatus：应对状态技能
-                    //
-                    // 前置条件：系别血脉（bloodline_type == 'type'）且 bloodline_element 非空。
-                    // 首领血脉或无血脉 → 跳过替换。
-                    let pet = state.sides[i].current_pet();
-                    let bloodline_type = pet.spec.bloodline_type.clone();
-                    let bloodline_element = pet.spec.bloodline_element.clone();
-                    if bloodline_type.as_deref() != Some("type") || bloodline_element.is_none() {
-                        let reason = match bloodline_type.as_deref() {
-                            Some("leader") => "首领血脉，愿力强化仅对系别血脉生效",
-                            None => "无血脉，请在阵容配置中选择血脉",
-                            _ => "系别血脉属性丢失（bloodlineElement=null），数据异常",
-                        };
-                        state.add_log(format!("  {} {}，跳过愿力冲击替换", pet_name, reason));
-                    } else {
-                        // 动态决定伤害类型：双攻更高的一项（构造原语内判）
-                        let stats = state.sides[i].current_pet().spec.stats;
-                        let element = bloodline_element.unwrap();
-                        // 保留原首技能 id（UI 层通过 id 匹配玩家技能选择）
-                        let original_first_id = state.sides[i]
-                            .current_pet()
-                            .spec
-                            .skills
-                            .first()
-                            .map(|s| s.id.clone())
-                            .unwrap_or_else(|| "willpower_strike".to_string());
-                        let willpower_strike = BattleSkillSpec::willpower_strike(
-                            original_first_id,
-                            &element,
-                            stats.attack,
-                            stats.magic_attack,
-                        );
-                        // 写入 skill_replacements（合并方式，仅替换索引 0）
-                        let pet = &mut state.sides[i].current_pet_mut();
-                        let mut replacements = pet.skill_replacements.take().unwrap_or_default();
-                        replacements.insert(0, willpower_strike);
-                        pet.skill_replacements = Some(replacements);
-                        state.add_log(format!(
-                            "  {} 首技能替换为愿力冲击（属性:{}，双攻更高方）",
-                            pet_name, element
-                        ));
-                    }
+            if let Some(spell) = spell {
+                if spell.invoke(state, engine, i) {
+                    return engine.faint_handler.process_faints(state, &[0, 1]);
                 }
-                "evolution_power" => {
-                    // 逻辑单点在 `BattleEngine::activate_evolution_power`（2026-11-11 抽出，
-                    // 供「确认即变形」入口复用，避免两份实现）。
-                    // 返回 true = 分支进化待选方向 ⇒ 暂停本阶段（原 return 语义改为返回值）。
-                    if engine.activate_evolution_power(state, i) {
-                        return engine.faint_handler.process_faints(state, &[0, 1]);
-                    }
-                }
-                "photosynthesis_heal" => {
-                    // 光合治愈（2026-09-02 官方改版）：立即回复 15% 最大生命，
-                    // 并挂 3 回合的回合末持续回复（每回合结束 15% 最大生命，
-                    // 在 turn_end_phase_resolver::apply_side_status_ticks 结算）。
-                    // 即时部分包裹 with_energy_and_heal_callback：注入拦截链
-                    // （戏耍的 on_before_heal 拦截 / on_healed 通知），
-                    // 对齐 Dart resonance_phase_resolver 的光合治愈实现。
-                    let heal_amount = (state.sides[i].current_pet().max_hp as f64 * engine.rules().param_f64(165, 0.15)) as i32;
-                    if heal_amount > 0 {
-                        engine.ability_hooks.with_energy_and_heal_callback(state, i, &mut |st| {
-                            let actual = engine.heal_with_interception(st, i, heal_amount, false);
-                            if actual > 0 {
-                                let pet = st.sides[i].current_pet();
-                                st.add_log(format!(
-                                    "  {} 光合治愈恢复了 {} HP（{}/{}）",
-                                    pet.spec.name, actual, pet.current_hp, pet.max_hp
-                                ));
-                            }
-                        });
-                    }
-                    // 挂持续回复（精灵级）：每回合结束 15% maxHp，持续 3 回合；
-                    // 换下场经 clear_trait_buffs 清除（换下场即失效）
-                    state.sides[i].current_pet_mut().photosynthesis_hot_turns = engine.rules().param_i32(559, 3);
-                }
-                _ => {
-                    state.add_log(format!("  未知共鸣魔法类型：{}", resonance_type));
-                }
+            } else {
+                state.add_log(format!("  未知共鸣魔法类型：{}", resonance_type));
             }
         }
 
         // 共鸣魔法本身不会致死，但保险起见检查
         engine.faint_handler.process_faints(state, &[0, 1])
     }
+}
+
+pub(crate) fn apply_willpower(state: &mut BattleState, _engine: &BattleEngine, i: usize) -> bool {
+    let pet_name = state.sides[i].current_pet().spec.name.clone();
+    // 愿力强化：本回合首技能替换为【愿力冲击】
+    // 愿力冲击参数：威力 80，能耗 2，属性 = 精灵的 bloodlineElement
+    // 伤害类型取决于精灵双攻更高的一项（物攻/魔攻自适应）
+    // counterStatus：应对状态技能
+    //
+    // 前置条件：系别血脉（bloodline_type == 'type'）且 bloodline_element 非空。
+    // 首领血脉或无血脉 → 跳过替换。
+    let pet = state.sides[i].current_pet();
+    let bloodline_type = pet.spec.bloodline_type.clone();
+    let bloodline_element = pet.spec.bloodline_element.clone();
+    if bloodline_type.as_deref() != Some("type") || bloodline_element.is_none() {
+        let reason = match bloodline_type.as_deref() {
+            Some("leader") => "首领血脉，愿力强化仅对系别血脉生效",
+            None => "无血脉，请在阵容配置中选择血脉",
+            _ => "系别血脉属性丢失（bloodlineElement=null），数据异常",
+        };
+        state.add_log(format!("  {} {}，跳过愿力冲击替换", pet_name, reason));
+    } else {
+        // 动态决定伤害类型：双攻更高的一项（构造原语内判）
+        let stats = state.sides[i].current_pet().spec.stats;
+        let element = bloodline_element.unwrap();
+        // 保留原首技能 id（UI 层通过 id 匹配玩家技能选择）
+        let original_first_id = state.sides[i]
+            .current_pet()
+            .spec
+            .skills
+            .first()
+            .map(|s| s.id.clone())
+            .unwrap_or_else(|| "willpower_strike".to_string());
+        let willpower_strike = BattleSkillSpec::willpower_strike(
+            original_first_id,
+            &element,
+            stats.attack,
+            stats.magic_attack,
+        );
+        // 写入 skill_replacements（合并方式，仅替换索引 0）
+        let pet = &mut state.sides[i].current_pet_mut();
+        let mut replacements = pet.skill_replacements.take().unwrap_or_default();
+        replacements.insert(0, willpower_strike);
+        pet.skill_replacements = Some(replacements);
+        state.add_log(format!(
+            "  {} 首技能替换为愿力冲击（属性:{}，双攻更高方）",
+            pet_name, element
+        ));
+    }
+
+    false
+}
+pub(crate) fn apply_heal(state: &mut BattleState, engine: &BattleEngine, i: usize) -> bool {
+    // 光合治愈（2026-09-02 官方改版）：立即回复 15% 最大生命，
+    // 并挂 3 回合的回合末持续回复（每回合结束 15% 最大生命，
+    // 在 turn_end_phase_resolver::apply_side_status_ticks 结算）。
+    // 即时部分包裹 with_energy_and_heal_callback：注入拦截链
+    // （戏耍的 on_before_heal 拦截 / on_healed 通知），
+    // 对齐 Dart resonance_phase_resolver 的光合治愈实现。
+    let heal_amount =
+        (state.sides[i].current_pet().max_hp as f64 * engine.rules().param_f64(165, 0.15)) as i32;
+    if heal_amount > 0 {
+        engine
+            .ability_hooks
+            .with_energy_and_heal_callback(state, i, &mut |st| {
+                let actual = engine.heal_with_interception(st, i, heal_amount, false);
+                if actual > 0 {
+                    let pet = st.sides[i].current_pet();
+                    st.add_log(format!(
+                        "  {} 光合治愈恢复了 {} HP（{}/{}）",
+                        pet.spec.name, actual, pet.current_hp, pet.max_hp
+                    ));
+                }
+            });
+    }
+    // 挂持续回复（精灵级）：每回合结束 15% maxHp，持续 3 回合；
+    // 换下场经 clear_trait_buffs 清除（换下场即失效）
+    state.sides[i].current_pet_mut().photosynthesis_hot_turns = engine.rules().param_i32(559, 3);
+
+    false
 }
 
 #[cfg(test)]

@@ -37,6 +37,16 @@ impl SkillEffectRegistry {
                 self.effects.insert(name, handler);
             }
         }
+        if self.rules.season6.is_some() || rules.season6.is_some() {
+            for &name in crate::season6::moves::NAMES {
+                if let Some(season) = &rules.season6 {
+                    let handler = crate::season6::moves::handler(name, season);
+                    self.effects.insert(name.into(), handler);
+                } else {
+                    self.effects.remove(name);
+                }
+            }
+        }
         for handler in self.effects.values_mut() {
             handler.bind_parameters(&rules);
         }

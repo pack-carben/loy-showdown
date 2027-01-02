@@ -41,6 +41,8 @@ pub enum MarkType {
     ElectricInduction,
     /// 暗涌印记。
     DarkSurge,
+    /// 光栅印记。
+    Grating,
 }
 
 impl MarkType {
@@ -55,6 +57,7 @@ impl MarkType {
             | MarkType::Photo
             | MarkType::Attack
             | MarkType::Sprout
+            | MarkType::Grating
             | MarkType::Spirit => MarkCategory::Positive,
             MarkType::Slow
             | MarkType::Meteor

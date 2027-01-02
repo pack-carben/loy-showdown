@@ -3,6 +3,7 @@
 use crate::balance::BattleRules;
 use std::sync::Arc;
 pub(crate) mod leaders;
+pub(crate) mod moves;
 
 macro_rules! slots {
     ($idx:ident, $schema:ident, $field:ident, $ty:ty, $($id:ident => ($name:literal, $min:expr, $max:expr)),+ $(,)?) => {
