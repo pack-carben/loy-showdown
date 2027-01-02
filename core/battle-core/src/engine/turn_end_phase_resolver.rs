@@ -234,6 +234,7 @@ impl TurnEndPhaseResolver {
         if engine.rules().season6.is_some() {
             crate::season6::leaders::end(state.sides[side_idx].current_pet_mut());
             crate::season6::moves::end(state.sides[side_idx].current_pet_mut(), state.turn);
+            crate::season6::traits::end(state, side_idx);
         }
         // 阵亡精灵跳过整个回合末
         if state.sides[side_idx].current_pet().fainted || state.sides[side_idx].skip_to_end {
@@ -355,6 +356,7 @@ impl TurnEndPhaseResolver {
                 energy_cap = pet.energy_cap;
             });
             if gained > 0 {
+                crate::season6::traits::mark(state, "菌丝领主", gained);
                 state.add_event(BattleEvent::SettlementEnergy {
                     pet_id: state.sides[side_idx].current_pet().spec.id.clone(),
                     source: "photo".into(), amount: gained,
@@ -476,6 +478,7 @@ impl TurnEndPhaseResolver {
                     status_type: "poison_mark".to_string(),
                     damage: actual,
                 });
+                crate::season6::traits::poison(state, side_idx, actual);
                 if type_modifier != 1.0 {
                     state.add_log(format!("    (属性克制×{:.2})", type_modifier));
                 }
@@ -527,6 +530,7 @@ impl TurnEndPhaseResolver {
                     status_type: "poison".to_string(),
                     damage: actual,
                 });
+                crate::season6::traits::poison(state, side_idx, actual);
                 if type_modifier != 1.0 {
                     state.add_log(format!("    (属性克制×{:.2})", type_modifier));
                 }
@@ -720,6 +724,7 @@ impl TurnEndPhaseResolver {
             }
             state.add_log(format!("    → {} 灼烧衰减至 {} 层", state.sides[side_idx].current_pet().spec.name, new_stacks));
         }
+        crate::season6::traits::burn(state, side_idx, burn_stacks - new_stacks.max(0));
 
         if state.sides[side_idx].current_pet().fainted {
             return engine.faint_handler.process_faints(state, &[side_idx, opponent_idx]);

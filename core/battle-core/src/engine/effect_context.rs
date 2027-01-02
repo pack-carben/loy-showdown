@@ -1333,6 +1333,10 @@ impl<'a> EffectContext for EngineContext<'a> {
     fn apply_buff(&mut self, side: usize, stat: &str, delta: i32) {
         if self.state.sides[side].current_pet().fainted { return; }
         if delta == 0 { return; }
+        if let Some(target) = crate::season6::traits::redirect(self.state, side, stat, delta) {
+            self.apply_buff(target, "attack", delta);
+            return;
+        }
         // 萌芽印记（CORR-BATTLE-012 接线，与 helpers::apply_stat_buff 同口径）：
         // 正面能力等级增益额外 +萌芽层数。
         let mut delta = delta;
@@ -1374,13 +1378,15 @@ impl<'a> EffectContext for EngineContext<'a> {
         };
         let pet = &mut self.state.sides[side].current_pet_mut();
         let key = BuffKey::Typed { buff_type, halved: false, source: None, from_trait: false };
-        let existing = pet.buffs.get(&key).map(|e| e.stacks).unwrap_or(0);
-        let new_stacks = existing + delta;
-        if new_stacks == 0 {
-            pet.buffs.remove(&key);
-        } else {
-            let polarity = if new_stacks > 0 { BuffPolarity::Positive } else { BuffPolarity::Negative };
-            pet.buffs.insert(key, BuffEntry { stacks: new_stacks, polarity, parasite_source: None, duration: None });
+        if !crate::season6::traits::permanent(pet, &key, delta) {
+            let existing = pet.buffs.get(&key).map(|e| e.stacks).unwrap_or(0);
+            let new_stacks = existing + delta;
+            if new_stacks == 0 {
+                pet.buffs.remove(&key);
+            } else {
+                let polarity = if new_stacks > 0 { BuffPolarity::Positive } else { BuffPolarity::Negative };
+                pet.buffs.insert(key, BuffEntry { stacks: new_stacks, polarity, parasite_source: None, duration: None });
+            }
         }
         // Count applications, not stacks. Self-inflicted penalties do not qualify.
         if delta < 0 && side != self.attacker_idx {
@@ -1695,6 +1701,7 @@ impl<'a> EffectContext for EngineContext<'a> {
             // 归零必须同步回退形态（只清零会卡在低阶形态）。
             let pet = self.state.sides[side].current_pet_mut();
             if pet.moe_stacks > 0 {
+                crate::season6::traits::restore_egg(pet, 0);
                 pet.moe_stacks = 0;
                 pet.restore_to_max_stage();
             }
@@ -1707,6 +1714,9 @@ impl<'a> EffectContext for EngineContext<'a> {
         // - 无链单形态精灵不受萌化影响（首领化后可被退回首领化）。
         // 上限判定 + 退化执行（六维/名称/特性锁定/maxHp 重算）统一收敛在
         // PetBattleState::moe_cap + apply_devolution_by。
+        if crate::season6::traits::moe(self.state, side, stacks) {
+            return;
+        }
         let pet = self.state.sides[side].current_pet_mut();
         let available = pet.moe_cap();
         if available <= 0 {
@@ -2488,13 +2498,15 @@ impl<'a> EffectContext for EngineContext<'a> {
         };
         let pet = &mut self.state.sides[side].pets[pet_idx];
         let key = BuffKey::Typed { buff_type, halved: false, source: None, from_trait: false };
-        let existing = pet.buffs.get(&key).map(|e| e.stacks).unwrap_or(0);
-        let new_stacks = existing + delta;
-        if new_stacks == 0 {
-            pet.buffs.remove(&key);
-        } else {
-            let polarity = if new_stacks > 0 { BuffPolarity::Positive } else { BuffPolarity::Negative };
-            pet.buffs.insert(key, BuffEntry { stacks: new_stacks, polarity, parasite_source: None, duration: None });
+        if !crate::season6::traits::permanent(pet, &key, delta) {
+            let existing = pet.buffs.get(&key).map(|e| e.stacks).unwrap_or(0);
+            let new_stacks = existing + delta;
+            if new_stacks == 0 {
+                pet.buffs.remove(&key);
+            } else {
+                let polarity = if new_stacks > 0 { BuffPolarity::Positive } else { BuffPolarity::Negative };
+                pet.buffs.insert(key, BuffEntry { stacks: new_stacks, polarity, parasite_source: None, duration: None });
+            }
         }
         // 9D-4：同 apply_buff 漏斗，后备精灵定向路径。
         self.state.add_event(BattleEvent::StatStageChanged {

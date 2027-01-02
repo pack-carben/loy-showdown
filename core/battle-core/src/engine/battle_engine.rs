@@ -2427,6 +2427,9 @@ impl BattleEngine {
                 if !pet.parameter_source.as_ref().is_some_and(|old| Arc::ptr_eq(old, &self.rules)) {
                     pet.parameter_source = Some(Arc::clone(&self.rules));
                 }
+                if self.rules.season6.is_some() {
+                    crate::season6::traits::init(pet);
+                }
             } else {
                 pet.parameter_source = None;
             }
@@ -2449,6 +2452,9 @@ impl BattleEngine {
         };
         for pet in &mut pets {
             pet.parameter_source = self.rules.version().is_some().then(|| self.rules.clone());
+            if self.rules.season6.is_some() {
+                crate::season6::traits::init(pet);
+            }
         }
         let mut side = crate::models::battle_state::BattleSide::new_with_lives(team, pets, lives);
         side.resonance_uses_left = super::resonance_phase_resolver::resonance_max_uses_with_rules(

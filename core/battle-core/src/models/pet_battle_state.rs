@@ -877,7 +877,7 @@ impl PetBattleState {
         // 对齐 Dart L3362-3365：`(speed × traitSpdMult + traitSpdFlat + statSpdFlat)
         // .clamp(1, 1<<31).toInt()`——先乘后加、整体截断、clamp ≥1 防除零。
         let speed_value = ((base.speed as f64 * spd_mult)
-            + (speed_flat as i64 + trait_speed_flat + speed_stage_flat) as f64)
+            + (speed_flat as i64 + trait_speed_flat + speed_stage_flat + i64::from(crate::season6::traits::speed(self))) as f64)
             .trunc()
             .max(1.0) as i32;
         EffectiveStatParts {
@@ -1614,6 +1614,7 @@ impl PetBattleState {
         self.buffs.retain(|_, e| e.polarity == BuffPolarity::Positive);
         self.status_effects.clear();
         if self.moe_stacks > 0 {
+            crate::season6::traits::restore_egg(self, 0);
             self.moe_stacks = 0;
             self.restore_to_max_stage();
         }
@@ -1658,6 +1659,7 @@ impl PetBattleState {
             .retain(|key, _| matches!(key.as_str(), "permanentCostReduction" | "化茧" | "_不死鸟_已用")
                 || crate::resonance::persists(key)
                 || crate::season6::leaders::persists(key) || crate::season6::moves::persists(key)
+                || crate::season6::traits::persists(key)
                 || keep_trait_buff(key));
         self.buffs.clear();
         // 冻结触发的能耗修正随换下场清零（ADR-108 P0-1：「能耗不存续」；
@@ -2247,6 +2249,7 @@ impl PetBattleState {
     ///   `max_hp` 留给协议行 / 既有通道。
     pub fn sync_moe_stacks_from_protocol(&mut self, target: i32) {
         let target = target.max(0);
+        crate::season6::traits::restore_egg(self, target);
         let cur = self.moe_stacks.max(0);
         if target == cur {
             return;

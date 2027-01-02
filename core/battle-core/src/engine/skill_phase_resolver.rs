@@ -1669,6 +1669,11 @@ impl SkillPhaseResolver {
         let extra_times = claimed_bonus.max(0) + effect_extra + pipa_bonus;
         let extra_times = extra_times + engine.rules().season6.as_ref().map_or(0, |cfg| {
             crate::season6::moves::repeat(state, attacker_idx, skill, cfg)
+                + crate::season6::traits::repeat(state, attacker_idx, skill)
+                + crate::season6::traits::flashes(state, attacker_idx, skill).iter().filter(|burst| {
+                    engine.skill_effect_registry.resolve(&burst.name)
+                        .is_some_and(|effect| effect.triggers_extra_burst_execution())
+                }).count() as i32
         });
         if extra_times == 0 || state.phase_context.chain_target.is_none() {
             return true;
@@ -2031,6 +2036,7 @@ impl SkillPhaseResolver {
                 .lose_energy(effective_cost);
             state.total_energy_spent += spent;
             state.sides[attacker_idx].current_pet_mut().cumulative_energy_spent += spent;
+            crate::season6::traits::spent(state, attacker_idx, spent);
         }
 
         state.add_log(format!(
@@ -2304,6 +2310,7 @@ impl SkillPhaseResolver {
             // 状态/防御技能不走攻击路径步骤 9，在此补广播（与下方攻击路径互斥不重复）。
             // 典型应用：储备金（聚能为状态技能，必须经此触发）。
             crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
+            crate::season6::traits::after(state, attacker_idx, &skill, effective_cost, engine);
             crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
             engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);
             // ── 骰子「行动后」效果（「游戏的本质」S5，ADR-303）：二阶 3/7 点 →
@@ -2390,6 +2397,9 @@ impl SkillPhaseResolver {
             if let Some(b) = pet.next_attack_power_flat_bonus.take() {
                 next_attack_flat_bonus = b;
             }
+        }
+        if engine.rules().season6.is_some() {
+            crate::season6::traits::start(state, attacker_idx, &skill, engine);
         }
 
         // 连击次数（实时查询，含特性覆写/应对覆写）——
@@ -3096,6 +3106,7 @@ impl SkillPhaseResolver {
         // 上方早返回分支内的同名调用，互斥不重复）。
         // 典型应用：沙滩节拍（水系置标/草系消费）、虫草多糖（草/虫系分流）。
         crate::resonance::released(state.sides[attacker_idx].current_pet_mut(), engine, &skill);
+        crate::season6::traits::after(state, attacker_idx, &skill, effective_cost, engine);
         crate::season6::moves::after(state, attacker_idx, &skill, effective_cost, engine);
         engine.ability_hooks.on_self_skill_used(state, attacker_idx, &skill);
         // ── 9.2 骰子「行动后」效果（「游戏的本质」S5，ADR-303）：二阶 3/7 点 →
@@ -3823,6 +3834,8 @@ impl SkillPhaseResolver {
             }
             ty
         };
+        let effective_type = crate::season6::traits::damage_type(state, attacker_idx, defender_idx, skill)
+            .unwrap_or(effective_type);
         let original_type_modifier = engine.type_multiplier(&effective_type, &defender.spec.types);
         // None = 沿用引擎默认克制（`calculate_skill_damage` 内部按原始系别查表）；
         // Some = 有效系别或特性覆写后的最终值。
@@ -3883,6 +3896,11 @@ impl SkillPhaseResolver {
         if crate::season6::moves::ignores_resistance(attacker)
             && type_modifier_override.unwrap_or(original_type_modifier) < 1.0 {
             type_modifier_override = Some(1.0);
+        }
+        for burst in crate::season6::traits::flashes(state, attacker_idx, skill) {
+            if let Some(effect) = engine.skill_effect_registry.resolve(&burst.name) {
+                fixed_power_bonus += effect.get_burst_fixed_power_bonus(state, attacker_idx, &burst);
+            }
         }
 
         if let Some(override_entry) = attacker.skill_overrides.get(&skill.name) {
@@ -4098,6 +4116,16 @@ impl SkillPhaseResolver {
             changed = BattleSkillSpec { r#type: effective_type.clone(), ..skill.clone() };
             &changed
         } else { skill };
+        let stripped_attacker;
+        let stripped_defender;
+        let attacker = if crate::season6::traits::has(state, defender_idx, "童心") {
+            stripped_attacker = crate::season6::traits::erase(attacker);
+            &stripped_attacker
+        } else { *attacker };
+        let defender = if crate::season6::traits::has(state, attacker_idx, "童心") {
+            stripped_defender = crate::season6::traits::erase(defender);
+            &stripped_defender
+        } else { *defender };
         let damage = engine.calculate_skill_damage(
             attacker,
             defender,
@@ -6402,6 +6430,11 @@ impl SkillPhaseResolver {
             energy_cost = engine.rules().param_i32(687, 4);
         }
         } // ← end: !skill.is_common（通用技能能耗修正免疫段）
+        for burst in crate::season6::traits::flashes(state, attacker_idx, skill) {
+            if let Some(effect) = engine.skill_effect_registry.resolve(&burst.name) {
+                energy_cost = (energy_cost + effect.get_burst_cost_delta(state, attacker_idx, &burst)).max(0);
+            }
+        }
         if let Some(fixed) = engine.rules().season6.as_ref()
             .and_then(|cfg| crate::season6::moves::cost(cfg, state, attacker_idx, skill)) {
             return fixed;

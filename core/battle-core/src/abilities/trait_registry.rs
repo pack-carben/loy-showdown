@@ -23,6 +23,14 @@ impl TraitRegistry {
                     self.traits.remove(name);
                 }
             }
+            for &name in crate::season6::traits::NAMES {
+                if let Some(season) = &rules.season6 {
+                    let handler = crate::season6::traits::Extra(name, season.clone());
+                    self.traits.insert(name.to_owned(), Box::new(handler));
+                } else {
+                    self.traits.remove(name);
+                }
+            }
         }
         for handler in self.traits.values_mut() {
             handler.bind_parameters(&rules);

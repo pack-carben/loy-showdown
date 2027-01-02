@@ -122,6 +122,9 @@ impl AbilityHooks for TraitAwareHooks {
         pet_idx: usize,
         entry_type: EntryType,
     ) {
+        if self.registry.rules.season6.is_some() {
+            crate::season6::traits::entry(state, side_idx);
+        }
         // 0. 骰子账本（「游戏的本质」，ADR-303）：对手切人清空——**初始入场
         // （Initial）不清**（开局双方首发同时入场，互不为「对手切人」；
         // 阵亡换入（Faint）按换人计，[TODO·ADR-303] 边界待实机验证）。
@@ -232,6 +235,7 @@ impl AbilityHooks for TraitAwareHooks {
     ) {
         if self.registry.rules.season6.is_some() {
             crate::season6::moves::on_switch(state, side_idx, old_pet_idx, new_pet_idx);
+            crate::season6::traits::leave(state, side_idx, old_pet_idx, new_pet_idx);
         }
         state.phase_context.inherited_on_exit = false;
         if let Some(t) = self.trait_of(state, side_idx) {

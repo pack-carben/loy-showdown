@@ -4,6 +4,7 @@ use crate::balance::BattleRules;
 use std::sync::Arc;
 pub(crate) mod leaders;
 pub(crate) mod moves;
+pub(crate) mod traits;
 
 macro_rules! slots {
     ($idx:ident, $schema:ident, $field:ident, $ty:ty, $($id:ident => ($name:literal, $min:expr, $max:expr)),+ $(,)?) => {
@@ -33,6 +34,7 @@ slots!(I, INTEGERS, ints, i32,
     Powder => ("s6.花羽粉.powder", 1, 10000),
     Burn => ("s6.血与火之诗.burn", 1, 10000),
     Meal => ("s6.霸王餐.meal", 0, 10000),
+    MealIncrease => ("s6.霸王餐.meal_increase", 1, 10000),
     MealTurns => ("s6.霸王餐.meal_turns", 1, 10000),
     Flash => ("s6.灵光一闪.flash", 1, 32),
     Cap => ("s6.伏击.cap", 1, 10000),

@@ -261,6 +261,7 @@ impl MarkEffectResolver {
                 state.add_event(BattleEvent::SettlementEnergy {
                     pet_id, source: "spirit".into(), amount: -actual_loss,
                 });
+                crate::season6::traits::mark(state, "亡灵头纱", actual_loss);
                 state.add_log(format!(
                     "  {name} 降灵印记 -{actual_loss} 能量 (印记:{spirit_stacks}层, 能量:{energy})"
                 ));

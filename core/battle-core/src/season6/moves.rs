@@ -96,7 +96,7 @@ pub(crate) fn persists(key: &str) -> bool {
     matches!(key, SUGAR | COUNTERS | ORIGINAL)
 }
 pub(crate) fn can_moe(s: &BattleState, i: usize) -> bool {
-    s.sides[i].current_pet().moe_cap() > 0
+    super::traits::can_moe(s, i)
 }
 
 pub(crate) fn start(s: &mut BattleState, i: usize) {
